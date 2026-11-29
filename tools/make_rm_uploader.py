@@ -571,8 +571,9 @@ $("btnId").onclick = () => {
   $("idState").textContent = t("esperando respuesta…", "waiting for an answer…"); $("idState").className = "";
   function h(ev) { const d = ev.data;
     if (d.length === 17 && d[0] === 0xF0 && d[1] === 0x7E && d[3] === 0x06 && d[4] === 0x02) {
-      const mode = d[9] === 1 ? "firmware" : d[9] === 17 ? "bootloader" : t("modo ", "mode ") + d[9]; const build = d[14] * 128 + d[15];
-      idDone(`Circuit Rhythm · ${mode} · build ${build}`, "ok"); } }
+      const rhythm = d[5] === 0x00 && d[6] === 0x20 && d[7] === 0x29 && d[9] === 0x63;   // Novation, product 63 = Circuit Rhythm (64 = Tracks); d[8] = the mode (issue #28)
+      const mode = !rhythm ? "not a Circuit Rhythm" : d[8] === 1 ? "firmware" : d[8] === 17 ? "bootloader" : t("modo ", "mode ") + d[8]; const build = d[14] * 128 + d[15];
+      idDone(rhythm ? `Circuit Rhythm · ${mode} · build ${build}` : t("no es un Circuit Rhythm", "not a Circuit Rhythm"), rhythm ? "ok" : "bad"); } }
   idPending = { inp, out, h, t: setTimeout(() => idDone(t("sin respuesta", "no answer"), "bad"), 2000) };
   inp.addEventListener("midimessage", h);
   openPorts(inp, out).then(() => { if (idPending && idPending.h === h) out.send([0xF0, 0x7E, 0x7F, 0x06, 0x01, 0xF7]); }).catch(e => idDone(t("no se pudo abrir el puerto: ", "could not open the port: ") + e.message, "bad"));
