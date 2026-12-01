@@ -429,8 +429,153 @@ def _barrier(fn, args, kw):
     return 0
 
 
+# OUTLINE (RH105, with COMPACT; tools/outline.py): two ways of saving flash at our call sites, both off unless outline.start set them.
+#   * ZGET: our functions that return with Z = (r0 == 0) (outline.zcheck proves it on the final image).  A `cmp r0, #0` right after a bl to
+#     one is dropped when the flags it leaves are only read by eq / ne (both paths followed until something writes the flags, a call or a
+#     return); the bl gets a label `__zdN` so the end of the build can check every such site again (ZSITES).
+#   * shared helpers: `[prefix] bl T [suffix] [cmp]` (prefix: movs rX, #k or mov r0 / r1, rY; suffix: a load of [r0] or a cmp) whose key
+#     OUTLINE(key) accepts becomes `bl PLACEHOLDER(key)`; outline.install writes the helpers (prefix only: `prefix; b.w T`, else
+#     push {lr} ... pop {pc}, 4 B more stack while T runs) and points the placeholders at them.
+# Only in blocks OUT_OURS(base) says are our own code (never a hook inside a stock function), never in an IT block or a KEEP / OUT_KEEP head.
+OUTLINE = None      # None, or a function key -> bool; key = (T, prefix, suffix 1, suffix 2), T = the stock address or our label name
+ZGET = frozenset()  # (outline.start) names of the Z-returning functions
+OUT_OURS = None     # (rhbuild) base -> bool
+OUT_REG = {}        # key -> index: the placeholder target OUT_BASE + 4 index (in the bootloader's range: never a real call target)
+OUT_BASE = 0x08000400
+OUT_USED = {}       # key -> sites folded (all assemblies, trials included)
+OUT_NAMES = {}      # our label name -> its latest assembled address (the names outline cares about)
+OUT_KEEP = {}       # labels whose next N bytes another module reads or patches by their bytes: not folded
+ZSITES = {}         # block base -> [address of each bl whose cmp was dropped] (the latest assembly of each block)
+_ZN = [0]
+
+
+def out_target(key):
+    return OUT_BASE + 4 * OUT_REG.setdefault(key, len(OUT_REG))
+
+
+_FLAGSET = None
+
+
+def _flag_kind(fn):
+    global _FLAGSET
+    if _FLAGSET is None:
+        _FLAGSET = ({movs_imm, cmp_imm, subs_imm8, adds_imm8, subs_imm3, adds_imm3, cmp_reg, tst_reg, orrs_reg, lsls_reg, lsls_imm, lsrs_imm,
+                     eors_reg, bics_reg, ands_reg, lsrs_reg, muls, adds_reg, subs_reg, cmp_w_imm},
+                    {ldr_imm, str_sp, ldr_sp, ldrb_imm, strb_imm, mov_reg, nop, str_imm, ldrh_reg, strh_imm, movw, movt, push_list, ldrb_reg,
+                     add_sp_imm, sub_sp_imm, strh_w_reg_lsl1, ldrh_imm, strb_reg, strh_w_imm, strh_reg, ldrb_w, strb_w, push_lr})
+    return "set" if fn in _FLAGSET[0] else "none" if fn in _FLAGSET[1] else None
+
+
+def _z_only(items, start, in_it):
+    """True when the flags at items[start] are read only by eq / ne on every path until they are rewritten, a call or a return"""
+    where = {p: k for k, (kind, p) in enumerate(items) if kind == "label"}
+    todo, seen, steps = [start], set(), 0
+    while todo:
+        i = todo.pop()
+        while i < len(items):
+            if i in seen: break
+            seen.add(i); steps += 1
+            if steps > 400: return False
+            kind, p = items[i]
+            if kind == "label": i += 1; continue
+            fn, args, kw = p
+            if in_it[i] and fn is not it: i += 1; continue           # conditional: the flags go on past it (checked further)
+            if fn is b_cond:
+                if args[1] not in ("eq", "ne") or args[0] not in where: return False
+                todo.append(where[args[0]]); i += 1; continue
+            if fn is it:
+                if args[0] not in ("eq", "ne"): return False
+                i += 1; continue
+            if fn is cbz:
+                if args[0] not in where: return False
+                todo.append(where[args[0]]); i += 1; continue
+            if fn is b or fn is b_w:
+                if isinstance(args[0], str):
+                    if args[0] not in where: return False
+                    i = where[args[0]]; continue
+                break                                                # a tail call: the callee writes the flags or returns them as they are
+            if fn in (bl, blx_reg, bx_lr, pop_pc) or (fn is pop_list and (kw.get("pc") or (len(args) > 1 and args[1]))):
+                break
+            if fn is raw:
+                d = args[0]
+                if len(d) == 2 and (d[0] | d[1] << 8) == 0x4770 or len(d) == 2 and d[1] == 0xBD: break
+                return False
+            k = _flag_kind(fn)
+            if k == "set": break
+            if k is None: return False
+            i += 1
+    return True
+
+
+def _outline(items, base):
+    n = len(items)
+    in_it, it_left, prot, keep, u = [False] * n, 0, [False] * n, -1, 0
+    for i, (kind, p) in enumerate(items):
+        if kind == "label":
+            if p in KEEP: keep = max(keep, u + KEEP[p])
+            if p in OUT_KEEP: keep = max(keep, u + OUT_KEEP[p])
+            continue
+        fn, args, kw = p
+        prot[i] = u < keep
+        if it_left: in_it[i] = True; it_left -= 1
+        c = _it_count(fn, args, kw)
+        if c: it_left = c
+        u += _size(fn, args)
+    rev = {v: k for k, v in OUT_NAMES.items() if v is not None}
+    free = lambda j: 0 <= j < n and items[j][0] == "ins" and not items[j][1][2] and not in_it[j] and not prot[j]
+
+    def part(j, kinds):
+        if not free(j): return None
+        fn, args = items[j][1][0], tuple(items[j][1][1])
+        if fn.__name__ in kinds and all(isinstance(x, int) for x in args) and kinds[fn.__name__](args):
+            return (fn.__name__, args)
+        return None
+    PRE = dict(movs_imm=lambda a: a[0] <= 2, mov_reg=lambda a: a[0] <= 1 and 4 <= a[1] <= 7)
+    LD = dict(ldrb_imm=lambda a: a[1:] == (0, 0) and a[0] <= 1, ldr_imm=lambda a: a[1:] == (0, 0) and a[0] <= 1, cmp_imm=lambda a: a[0] == 0)
+    out, i = [], 0
+    while i < n:
+        kind, p = items[i]
+        if kind == "ins" and p[0] is bl and free(i):
+            T = p[1][0]
+            name = T if isinstance(T, str) else rev.get(T)
+            if name in ZGET and part(i + 1, dict(cmp_imm=lambda a: a == (0, 0))) and _z_only(items, i + 2, in_it):
+                out.append(("label", f"__zd{_ZN[0]}")); _ZN[0] += 1
+                out.append(items[i]); i += 2
+                continue
+            key_t = name if name is not None else T
+            if not isinstance(key_t, (int, str)) or (isinstance(T, str) and name is None):
+                out.append(items[i]); i += 1; continue
+            pre = part(i - 1, PRE) if out and out[-1] is items[i - 1] else None
+            s1 = part(i + 1, LD)
+            s2 = part(i + 2, dict(cmp_imm=lambda a: a[0] == s1[1][0])) if s1 and s1[0] != "cmp_imm" else None
+            for key in ((key_t, pre, s1, s2), (key_t, None, s1, s2), (key_t, pre, s1, None), (key_t, None, s1, None), (key_t, pre, None, None)):
+                if (key[1] is None and key[2] is None) or (key[2] is None and key[3]) or not OUTLINE(key): continue
+                if key[1] is not None: out.pop()
+                out.append(("ins", (bl, (out_target(key),), {})))
+                OUT_USED[key] = OUT_USED.get(key, 0) + 1
+                i += 1 + (key[2] is not None) + (key[3] is not None)
+                break
+            else:
+                out.append(items[i]); i += 1
+            continue
+        out.append(items[i]); i += 1
+    return out
+
+
 def _assemble_compact(asm, external):
-    items, n = asm.items, len(asm.items)
+    if OUTLINE is not None and OUT_OURS is not None and OUT_OURS(asm.base):
+        code, labels = _assemble_compact2(asm, external, _outline(asm.items, asm.base))
+        zd = sorted(v for k, v in labels.items() if k.startswith("__zd"))
+        for k in [k for k in labels if k.startswith("__zd")]: del labels[k]
+        ZSITES[asm.base] = zd
+        for nm in OUT_NAMES:
+            if nm in labels and not (external and nm in external): OUT_NAMES[nm] = labels[nm]
+        return code, labels
+    return _assemble_compact2(asm, external, asm.items)
+
+
+def _assemble_compact2(asm, external, items):
+    n = len(items)
     seq, it_left, i, u, keep = [], 0, 0, 0, -1
     while i < n:
         kind, p = items[i]

@@ -131,6 +131,12 @@ def starters():
     return bool(rhbuild.OPT.get("starters"))
 
 
+def vlim():
+    """(RH133, OPT vlim) tools/vlim.py's three stubs in c_esos2 (the voice limiter's frame, its 2x veto, its cost of a capped slot)"""
+    import rhbuild
+    return bool(rhbuild.OPT.get("vlim")) and va2x()
+
+
 def va2x1():
     """(RH85, OPT va2x1; the user, 2026-11-10: «we need better antialiasing» -> «Do both»): one oscillator gets 2x too: a slot is wanted
     without OSC 2 in use, and while granted its DFLAGS say DUAL (synthpage OPT va2x1), so it runs the two-oscillator loop at 2x with OSC 2
@@ -1028,6 +1034,10 @@ def arm_code(base, L, prev):
         E(movw, 0, OS2_ENTER)
         E(cmp_reg, 5, 0)
         E(b_cond, "o2_t", "lo")
+        if vlim():                                                        # (RH133) no 2x granted while the limiter caps or just shed
+            E(bl, "c_esvb")
+            E(cmp_imm, 0, 0)
+            E(b_cond, "o2_t", "eq")
         E(ldrb_w, 0, 7, O_OSWANT)                                         # room: the lowest wanted resting slot gets it
         E(ldrb_w, 1, 7, O_OSENT)
         E(bics_reg, 0, 1)
@@ -1069,6 +1079,10 @@ def arm_code(base, L, prev):
         E(movs_imm, 0, OS2_WAIT)
         E(strb_w, 0, 7, O_OSW)
         a.label("o2_t")                                                   # in turn: slot O_RR & 3
+        if vlim():                                                        # (RH133) the voice limiter's frame: r0 = H, r1 = ESR
+            E(mov_reg, 0, 5)
+            E(mov_reg, 1, 7)
+            E(bl, "c_esvt")
         E(ldrb_w, 4, 7, O_RR)
         E(movs_imm, 0, 3)
         E(ands_reg, 4, 0)
@@ -1089,6 +1103,9 @@ def arm_code(base, L, prev):
         a.label("o2_c")
         E(mov_reg, 0, 4)
         E(bl, "c_oscls")                                                  # r0 = its cost in passes
+        if vlim():                                                        # (RH133) a capped poly track's first slot: the limiter's cost
+            E(mov_reg, 1, 4)
+            E(bl, "c_esvc")
         E(lsrs_imm, 3, 0, 1)
         E(adds_reg, 1, 7, 4)
         E(ldrb_w, 2, 1, O_OSCOST)
@@ -1113,6 +1130,16 @@ def arm_code(base, L, prev):
         E(strb_w, 4, 7, O_OSC)
         a.label("o2_x")
         E(pop_list, [3, 4, 5, 6, 7], pc=True)
+        if vlim():
+            # (RH133) tools/vlim.py's stubs (it turns each into b.w): c_esvt(r0 = H, r1 = ESR) nothing, c_esvb() -> 1 (a 2x grant
+            # allowed), c_esvc(r0 = cost, r1 = slot) -> the cost
+            a.label("c_esvt")
+            E(raw, h(0x4770) + h(0xBF00))
+            a.label("c_esvb")
+            E(movs_imm, 0, 1)
+            E(raw, h(0x4770))
+            a.label("c_esvc")
+            E(raw, h(0x4770) + h(0xBF00))
         # c_osoff(r0 = slot; r7 = ESR): its key 0, its granted bit off
         a.label("c_osoff")
         E(push_list, [4], lr=True)

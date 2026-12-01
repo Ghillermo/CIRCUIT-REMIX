@@ -14,6 +14,10 @@ NAME = "RH97"
 
 def build(name=NAME, place=True, **kw):
     old = dict(rhbuild.PLACE)
+    if not old:                                                           # a top-level build: outline's shared helpers numbered from scratch,
+        import thumb                                                      # as in a fresh process (they were kept from the previous build of
+        thumb.OUT_REG.clear()                                             # the same process: verify_builds / patch_official --all built
+        thumb.OUT_USED.clear()                                            # A0.17S unlike its manifest after the full builds)
     rhbuild.PLACE.clear()
     try:
         with rhbuild.options(noes=True, tabflash2=True):

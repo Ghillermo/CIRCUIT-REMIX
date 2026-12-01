@@ -1,0 +1,3308 @@
+{
+  "base": "circuitrhythm-firmware-5706 (DR1.1.5143.5706)",
+  "marker": "A0.17",
+  "image_size": "0x6ff24",
+  "free_to_0x70000": "0xdc",
+  "grown_by": 88500,
+  "stock_bytes_changed": 71174,
+  "image_sha256": "edca5765a38c3e624147b724920b74318b7878c50d2835ec755263a417d8f397",
+  "syx_sha256": "f0af7a60b4744d090bca0bb69bca88e8b4d7a8b0b9676e3b97dac143292c36ba",
+  "crc32": "0xe4692bbc",
+  "provenance": "ok (98256 B with 13 placed in holes, no 16-byte run of the Tracks image)",
+  "report": {
+    "noes": {
+      "hooks": [
+        "0x8035820",
+        "0x805144a",
+        "0x805176c",
+        "0x802764a",
+        "0x802766e"
+      ],
+      "holes": [
+        [
+          "0x802efc8",
+          "0x802f184"
+        ],
+        [
+          "0x80458d0",
+          "0x8045dfc"
+        ],
+        [
+          "0x80661dc",
+          "0x80662bc"
+        ]
+      ],
+      "freed": 1992
+    },
+    "rhstate": {
+      "block": "0x2004f660",
+      "size": 256,
+      "off": {
+        "magic": 0,
+        "rodisk": 4,
+        "countin": 8,
+        "quant": 16,
+        "qmute": 17,
+        "mfbyp": 27,
+        "porder": 19,
+        "drumpat": 28,
+        "patchain": 78,
+        "sckn": 79,
+        "drumarp": 80,
+        "cscale": 112,
+        "polydiag": 144,
+        "gmview": 144,
+        "trkcopy": 152,
+        "sesscopy": 156,
+        "kbright": 168,
+        "pgmch": 154,
+        "cueclk": 155,
+        "pkdel": 194,
+        "mfsess": 214,
+        "mfsess2": 215,
+        "cthresh": 216,
+        "spwait": 222,
+        "k8tick": 224,
+        "stockplus": 218,
+        "granpage": 228,
+        "vismet": 232,
+        "smpcopy": 202,
+        "projsnd": 240,
+        "arptime": 236,
+        "patrest": 244,
+        "stereorec": 248,
+        "resmap": 236
+      },
+      "block2": "0x2004ee60",
+      "size2": 2048,
+      "off2": {
+        "magic": 0,
+        "latdiag": 4,
+        "clkci": 4,
+        "slinkofs": 56,
+        "smodes": 84,
+        "fxroute": 108,
+        "autoinit": 112,
+        "dqchain": 144,
+        "trigflash": 208,
+        "savedefer": 240,
+        "velcurve": 244,
+        "modmx": 352,
+        "arpmods": 248,
+        "dspgate": 260,
+        "bulkflag": 344,
+        "itcm": 288,
+        "fmpage": 260,
+        "startfix": 228,
+        "clkprobe": 240,
+        "stallprof": 352,
+        "sdyield": 1424,
+        "menu": 1480,
+        "stfit": 1444,
+        "stepgate": 1496,
+        "setsave": 1572,
+        "gmmode": 1580,
+        "qfull": 1600,
+        "autorel": 1604,
+        "cue": 1736,
+        "linein": 1748,
+        "slink": 1752,
+        "granmulti": 1756,
+        "synth": 1820,
+        "pagehold": 1828,
+        "trkphoto": 1836
+      },
+      "labels": {
+        "c_rst": "0x806a570",
+        "c_rram": "0x806a5dc"
+      },
+      "base": "0x806a570"
+    },
+    "rodisk": {
+      "write": "0x804607a",
+      "delete": "0x8046098",
+      "led_calls": [
+        "0x803e0b6",
+        "0x803e7d0"
+      ],
+      "prev": {
+        "ledtask": "0x803e80c"
+      },
+      "labels": {
+        "c_rointernal": "0x806a60c",
+        "c_rowr": "0x806a622",
+        "c_rowr_p": "0x806a642",
+        "c_rodel": "0x806a64e",
+        "c_rodel_p": "0x806a66e",
+        "c_ronote": "0x806a67a",
+        "c_roledtask": "0x806a68a"
+      },
+      "base": "0x806a60c"
+    },
+    "countin": {
+      "btn_entry": "0x803d8b8",
+      "led_calls": [
+        "0x803e0b6",
+        "0x803e7d0"
+      ],
+      "prev": {
+        "btn": null,
+        "ledtask": "0x806a68a"
+      },
+      "labels": {
+        "c_cibtn_stock": "0x806a6c8",
+        "c_ciok": "0x806a6d0",
+        "c_cinew": "0x806a6ec",
+        "c_cisetsh": "0x806a6f6",
+        "c_cishift": "0x806a70e",
+        "c_cistate": "0x806a71a",
+        "c_cibtn": "0x806a738",
+        "c_ciledtask": "0x806a7d2"
+      },
+      "base": "0x806a6c8"
+    },
+    "quant": {
+      "btn_entry": "0x803d8b8",
+      "led_calls": [
+        "0x803e0b6",
+        "0x803e7d0"
+      ],
+      "prev": {
+        "btn": "0x806a738",
+        "ledtask": "0x806a7d2"
+      },
+      "labels": {
+        "c_qzw": "0x806a8d4",
+        "c_qzst": "0x806a8ec",
+        "c_qzhit": "0x806a946",
+        "c_qzdo": "0x806a9c2",
+        "c_qzbtn": "0x806aac8",
+        "c_qzled": "0x806ab0e"
+      },
+      "base": "0x806a8d4"
+    },
+    "qmute": {
+      "mix_slot0": "0x8067918",
+      "led_calls": [
+        "0x803e0b6",
+        "0x803e7d0"
+      ],
+      "prev": {
+        "pad": "0x8050c38",
+        "ledtask": "0x806ab0e"
+      },
+      "labels": {
+        "c_qmmix": "0x806ab8c",
+        "c_qmpad": "0x806ab9e",
+        "c_qmdo": "0x806abd4",
+        "c_qmled": "0x806ac00"
+      },
+      "base": "0x806ab8c"
+    },
+    "mixshift": {
+      "mix_slot4": "0x8067928",
+      "prev": "0x8050d2e",
+      "labels": {
+        "c_mxsh": "0x806aca0"
+      },
+      "base": "0x806aca0"
+    },
+    "clrtrk": {
+      "btn_entry": "0x803d8b8",
+      "prev": {
+        "btn": "0x806aac8"
+      },
+      "labels": {
+        "c_ctok": "0x806ad08",
+        "c_ctbtn": "0x806ad38"
+      },
+      "base": "0x806ad08"
+    },
+    "playmode": {
+      "ps_slots": [
+        "0x8067ea4",
+        "0x8067ec0"
+      ],
+      "prev": {
+        "pad": "0x8057218",
+        "led": "0x805737c"
+      },
+      "labels": {
+        "c_pmrev": "0x806ad8c",
+        "c_pmrot": "0x806ada0",
+        "c_pmfind": "0x806adc4",
+        "c_pmnudge": "0x806ae30",
+        "c_pmtrk": "0x806af32",
+        "c_pmpad": "0x806af52",
+        "c_pmled": "0x806af78"
+      },
+      "base": "0x806ad8c"
+    },
+    "porder": {
+      "hooks": [
+        "0x80345f2",
+        "0x8034cb4",
+        "0x8034e24"
+      ],
+      "prev": {
+        "pad": "0x806af52",
+        "led": "0x806af78",
+        "ledtask": "0x806ac00"
+      },
+      "labels": {
+        "c_poset": "0x806afe4",
+        "c_pminfo": "0x806b012",
+        "c_pmdidx": "0x806b034",
+        "c_pmdscan": "0x806b04a",
+        "c_pmk": "0x806b066",
+        "c_pmend": "0x806b076",
+        "c_pmstep": "0x806b0d8",
+        "c_pmstart": "0x806b14e",
+        "c_poview": "0x806b190",
+        "c_popad": "0x806b1b8",
+        "c_poled": "0x806b200",
+        "c_poledtask": "0x806b252"
+      },
+      "base": "0x806afc4"
+    },
+    "rhrec": {
+      "tail": "0x29110",
+      "size": 884,
+      "off": {
+        "drumpat": 0,
+        "granmulti": 2,
+        "xlane": 60,
+        "patchain": 64,
+        "sckn": 192,
+        "drumarp": 232,
+        "cscale": 300,
+        "trkcopy": 328,
+        "mfsess": 540,
+        "cthresh": 544,
+        "stockplus": 548,
+        "stockplus2": 680,
+        "granpage": 748,
+        "stepgate": 780,
+        "gmmode": 792,
+        "linein": 804,
+        "slink": 808,
+        "synth": 812
+      },
+      "labels": {
+        "c_rrt": "0x806b29c"
+      },
+      "base": "0x806b29c"
+    },
+    "drumpat": {
+      "prev": {
+        "play": "0x804afbc",
+        "pspad": "0x806b1b8",
+        "psled": "0x806b200",
+        "ppad": "0x80574c4",
+        "pbuf": "0x805210e",
+        "plis": "0x805761e",
+        "ledtask": "0x806b252",
+        "lis": "0x8048208"
+      },
+      "labels": {
+        "c_dqon": "0x806b308",
+        "c_dqmark": "0x806b324",
+        "c_dqbyte": "0x806b366",
+        "c_dqui": "0x806b37a",
+        "c_dqrnd": "0x806b386",
+        "c_dqmut": "0x806b39a",
+        "c_dqsmp": "0x806b3de",
+        "c_dqhit": "0x806b3f0",
+        "c_dqplay": "0x806b458",
+        "c_dqrec": "0x806b650",
+        "c_dqstock0": "0x806b746",
+        "c_dqpspad": "0x806b76c",
+        "c_dqpsled": "0x806b7ac",
+        "c_dqview": "0x806b7cc",
+        "c_dqhas": "0x806b7ee",
+        "c_dqpad": "0x806b806",
+        "c_dqrows": "0x806b88a",
+        "c_dqbuf": "0x806b936",
+        "c_dqlis": "0x806b996",
+        "c_dqledtask": "0x806b9b2",
+        "c_dqsweep": "0x806b9e4"
+      },
+      "base": "0x806b2e0"
+    },
+    "patchain": {
+      "prev": {
+        "pad": "0x804e6e8",
+        "btn": "0x806ad38",
+        "mixpad": "0x806ab9e",
+        "ledtask": "0x806b9b2"
+      },
+      "labels": {
+        "c_pcsumv": "0x806ba54",
+        "c_pcvalid": "0x806ba6c",
+        "c_pcsum": "0x806ba8c",
+        "c_pcfix": "0x806ba98",
+        "c_pcmir": "0x806bada",
+        "c_pcst": "0x806baf2",
+        "c_pcload": "0x806bb46",
+        "c_pcrule": "0x806bb60",
+        "c_pcget": "0x806bb8a",
+        "c_pczr": "0x806bbcc",
+        "c_pcstep": "0x806bbea",
+        "c_pcnext": "0x806bc98",
+        "c_pcmt": "0x806bd58",
+        "c_pcme": "0x806bd5c",
+        "c_pcsflag": "0x806bd60",
+        "c_pcend": "0x806bd82",
+        "c_pcrep": "0x806bdf6",
+        "c_pcscn": "0x806be74",
+        "c_pcscn_s": "0x806be86",
+        "c_pcscn_c": "0x806be96",
+        "c_pcscn_c_s": "0x806bea8",
+        "c_pcssave": "0x806beb8",
+        "c_pcscopy": "0x806bee8",
+        "c_pcsclr": "0x806bf30",
+        "c_pcon": "0x806bf6a",
+        "c_pcmix2": "0x806bf7a",
+        "c_pcmode": "0x806bf90",
+        "c_pcbtn": "0x806bfc4",
+        "c_pcpad": "0x806c01c",
+        "c_pcledtask": "0x806c18c",
+        "c_pcchained": "0x806c3ee",
+        "c_pcmixpad": "0x806c42a"
+      },
+      "base": "0x806ba48"
+    },
+    "sckn": {
+      "prev": {
+        "pad": "0x805574a",
+        "knob": "0x804d826",
+        "load": "0x806bb46",
+        "ledtask": "0x806c18c"
+      },
+      "labels": {
+        "c_skblk": "0x806c498",
+        "c_sksum": "0x806c4a4",
+        "c_skok": "0x806c4b8",
+        "c_skfix": "0x806c4da",
+        "c_skget": "0x806c4e6",
+        "c_skset": "0x806c4f2",
+        "c_skknob": "0x806c4f8",
+        "c_skpad": "0x806c624",
+        "c_skload": "0x806c65e",
+        "c_skapply": "0x806c678",
+        "c_skled": "0x806c6da"
+      },
+      "base": "0x806c494"
+    },
+    "fxkeys": {
+      "prev": {
+        "btn": "0x806bfc4",
+        "knob": "0x804f7bc",
+        "ledtask": "0x806c6da",
+        "pad": "0x804f780"
+      },
+      "labels": {
+        "c_fxon": "0x806c82c",
+        "c_fxpage": "0x806c846",
+        "c_fxsetpage": "0x806c850",
+        "c_fxset": "0x806c868",
+        "c_fxget": "0x806c86e",
+        "c_fxbtn": "0x806c87a",
+        "c_mfpad": "0x806c936",
+        "c_fxknob": "0x806c97e",
+        "c_fxled": "0x806c9f8",
+        "c_rslv": "0x806cace",
+        "c_fxkb": "0x806cadc"
+      },
+      "base": "0x806c80c"
+    },
+    "drumarp": {
+      "prev": {
+        "pad": "0x805c1ac",
+        "rel": "0x805c2be",
+        "leds": "0x805210e",
+        "pspad": "0x806b76c",
+        "psled": "0x806b7ac",
+        "play": "0x806b458",
+        "npad": "0x805d7a0",
+        "nrel": "0x805d988",
+        "nleds": "0x805e012",
+        "ledtask": "0x806c9f8"
+      },
+      "labels": {
+        "c_daraw": "0x806cb68",
+        "c_dasum": "0x806cb74",
+        "c_dablk": "0x806cb88",
+        "c_dacfg": "0x806cbb2",
+        "c_daset": "0x806cbd2",
+        "c_dast": "0x806cc0c",
+        "c_daini": "0x806cc20",
+        "c_daplr": "0x806cc50",
+        "c_dapat": "0x806cc5c",
+        "c_datps": "0x806cc70",
+        "c_dati": "0x806cc8a",
+        "c_dasmp": "0x806ccba",
+        "c_daoff": "0x806ccd2",
+        "c_dahit": "0x806ccee",
+        "c_armod": "0x806cd30",
+        "c_arord": "0x806cd3a",
+        "c_daint": "0x806cde8",
+        "c_da1st": "0x806ce06",
+        "c_datclr": "0x806ce30",
+        "c_datint": "0x806ce40",
+        "c_dafire": "0x806ce44",
+        "c_daend": "0x806cea0",
+        "c_dains": "0x806cedc",
+        "c_dadel": "0x806cf2a",
+        "c_datrk": "0x806cf60",
+        "c_daok": "0x806cf80",
+        "c_dapad": "0x806cfda",
+        "c_darel": "0x806d0b0",
+        "c_daleds": "0x806d120",
+        "c_daplay": "0x806d14a",
+        "c_daledtask": "0x806d2e8",
+        "c_dapspad": "0x806d37c",
+        "c_dapsled": "0x806d40a",
+        "c_datrkn": "0x806d504",
+        "c_danote": "0x806d528",
+        "c_daokn": "0x806d538",
+        "c_danpad": "0x806d592",
+        "c_danrel": "0x806d62a",
+        "c_danleds": "0x806d6a0",
+        "c_amptr": "0x806d6ca",
+        "c_ammo": "0x806d6ea",
+        "c_amlen": "0x806d70a",
+        "c_amG": "0x806d726",
+        "c_amz": "0x806d732",
+        "c_amoct": "0x806d73e",
+        "c_amo": "0x806d75a",
+        "c_amdue": "0x806d8dc",
+        "c_amrun": "0x806d912",
+        "c_ampspad": "0x806d928",
+        "c_amled": "0x806d9b8",
+        "c_daarp": "0x806d9ea"
+      },
+      "base": "0x806cb34"
+    },
+    "cscale": {
+      "prev": {
+        "npad": "0x806d592",
+        "cpad": "0x804d7a0",
+        "ledtask": "0x806d2e8"
+      },
+      "labels": {
+        "c_csraw": "0x806da24",
+        "c_cssum": "0x806da32",
+        "c_csblk": "0x806da46",
+        "c_cskeys": "0x806da70",
+        "c_csput": "0x806da98",
+        "c_cstrk": "0x806dadc",
+        "c_cskb": "0x806daec",
+        "c_csplace": "0x806db08",
+        "c_csbuild": "0x806db2a",
+        "c_csedit": "0x806dc84",
+        "c_cstoggle": "0x806dca6",
+        "c_cssel": "0x806dd00",
+        "c_csnote": "0x806dd0c",
+        "c_cspad": "0x806dd38",
+        "c_cscpad": "0x806dd5a",
+        "c_csledtask": "0x806dd86"
+      },
+      "base": "0x806da04"
+    },
+    "trkcopy": {
+      "prev": {
+        "btn": "0x806c87a",
+        "load": "0x806c65e",
+        "ledtask": "0x806dd86"
+      },
+      "ram": true,
+      "labels": {
+        "c_tcst": "0x806de74",
+        "c_tcblk": "0x806de80",
+        "c_tcsel": "0x806de90",
+        "c_tcsetsmp": "0x806de9e",
+        "c_tcget": "0x806deb6",
+        "c_tcset": "0x806dec4",
+        "c_tccopy": "0x806dee6",
+        "c_tcrestore": "0x806df5e",
+        "c_tcphoto": "0x806dfa6",
+        "c_tcbtn": "0x806dfe6",
+        "c_tcload": "0x806e05c",
+        "c_tcled": "0x806e074"
+      },
+      "base": "0x806de74"
+    },
+    "dqfix": {
+      "labels": {
+        "c_dfpat": "0x806e0c0",
+        "c_dfpaste": "0x806e0d2",
+        "c_dfmut": "0x806e136"
+      },
+      "base": "0x806e0c0"
+    },
+    "clrknob": {
+      "prev": {
+        "fxknob": "0x806c97e",
+        "cknob": "0x806c4f8"
+      },
+      "labels": {
+        "c_ckclear": "0x806e1e8",
+        "c_ckset": "0x806e20e",
+        "c_ckgset": "0x806e214",
+        "c_ckfx": "0x806e21a",
+        "c_cksc": "0x806e260"
+      },
+      "base": "0x806e1e0"
+    },
+    "sesscopy": {
+      "prev": {
+        "pad": "0x804f09e",
+        "ledtask": "0x806e074"
+      },
+      "labels": {
+        "c_scst": "0x806e340",
+        "c_scok": "0x806e35e",
+        "c_scon": "0x806e370",
+        "c_scnew": "0x806e38c",
+        "c_sccur": "0x806e396",
+        "c_scsize": "0x806e3b8",
+        "c_scresel": "0x806e3ce",
+        "c_sccopy": "0x806e3e6",
+        "c_sccol": "0x806e49a",
+        "c_scmark": "0x806e4b4",
+        "c_scpad": "0x806e4e8",
+        "c_scput": "0x806e610",
+        "c_scblink": "0x806e62e",
+        "c_scled": "0x806e63e"
+      },
+      "base": "0x806e340"
+    },
+    "kbright": {
+      "prev": {
+        "ledtask": "0x806e63e"
+      },
+      "labels": {
+        "c_kbblk": "0x806e710",
+        "c_kbled": "0x806e71c",
+        "c_kbout": "0x806e732"
+      },
+      "base": "0x806e710"
+    },
+    "midithru": {
+      "labels": {
+        "c_tmode": "0x806e7bc",
+        "c_thin": "0x806e7dc",
+        "c_thtx": "0x806e826",
+        "c_thbtn": "0x806e84c",
+        "c_thled": "0x806e882"
+      },
+      "base": "0x806e7bc"
+    },
+    "pgmch": {
+      "prev": {
+        "pad": "0x805111c",
+        "btn": "0x80513f0",
+        "ledtask": "0x806e71c"
+      },
+      "labels": {
+        "c_pgch": "0x806e8c0",
+        "c_pgsetch": "0x806e8d4",
+        "c_pgrx": "0x806e8fc",
+        "c_pgtx": "0x806e93c",
+        "c_pgsetup": "0x806e958",
+        "c_pgst": "0x806e982",
+        "c_pgpad": "0x806e98e",
+        "c_pgbtn": "0x806e9ec",
+        "c_pgled": "0x806ea02"
+      },
+      "base": "0x806e8c0"
+    },
+    "pkdel": {
+      "prev": {
+        "pad": "0x804e00a",
+        "ledtask": "0x806ea02"
+      },
+      "labels": {
+        "c_pdst": "0x806ea58",
+        "c_pdon": "0x806ea74",
+        "c_pdresel": "0x806ea92",
+        "c_pddel": "0x806eaaa",
+        "c_pdpad": "0x806ead2",
+        "c_pdput": "0x806ebbc",
+        "c_pdled": "0x806ebcc"
+      },
+      "base": "0x806ea58"
+    },
+    "smpcopy": {
+      "prev": {
+        "pad": "0x804f9d8",
+        "ledtask": "0x806ebcc"
+      },
+      "labels": {
+        "c_cpst": "0x806ecc4",
+        "c_cpok": "0x806ece2",
+        "c_cpon": "0x806ecfe",
+        "c_cpnew": "0x806ed1c",
+        "c_cpcur": "0x806ed26",
+        "c_cpsize": "0x806ed48",
+        "c_cpresel": "0x806ed5e",
+        "c_cpcopy": "0x806ed76",
+        "c_cppad": "0x806ee98",
+        "c_cpput": "0x806ef98",
+        "c_cpblink": "0x806efb0",
+        "c_cpled": "0x806efc0"
+      },
+      "base": "0x806ecc4"
+    },
+    "cthresh": {
+      "prev": {
+        "knob": "0x806e260",
+        "ledtask": "0x806efc0"
+      },
+      "g0": 0.15736603736877441,
+      "tables": "0x806f0a0",
+      "labels": {
+        "c_thblk": "0x806f1c0",
+        "c_thval": "0x806f1ce",
+        "c_thwrite": "0x806f1fc",
+        "c_thknob": "0x806f252",
+        "c_thled": "0x806f2b6",
+        "c_thup0": "0x806f322",
+        "c_thup1": "0x806f340"
+      },
+      "gen": true,
+      "base": "0x806f0a0"
+    },
+    "pitchmod": {
+      "labels": {
+        "c_d1up": "0x806f37c"
+      },
+      "blk_a": "0x806f3cc",
+      "blk_b": "0x806fd10",
+      "core1_words": 713,
+      "start": "0xd34",
+      "blocks": [
+        "0x806f3cc",
+        "0x806fc30",
+        "0x806fc38",
+        "0x806fd10"
+      ],
+      "low": "0x46",
+      "low_words": 184,
+      "landing": true,
+      "rr": "0xd45",
+      "trig": "0xd7e",
+      "y_base": "0x1610",
+      "load": true,
+      "shiboot": "0xfed",
+      "stereo": "0xfef",
+      "qdrain": true,
+      "envexp": "0x2b",
+      "loopxf": "0x534",
+      "loopxf_v": 4,
+      "fx": "0xe83",
+      "fx_y_base": "0x1640",
+      "words": 713,
+      "shift": "0x300",
+      "filt": {
+        "hpidx": "0xda8",
+        "hp_x": "0xdb5",
+        "lpidx": "0xdb6",
+        "lp_c": "0xdd7",
+        "hpsave": "0xddb",
+        "post": "0xdf2",
+        "p24": "0xe00",
+        "pcomb": "0xe21",
+        "pc_d": "0xe3c",
+        "scan": "0xe52"
+      },
+      "stretch": {
+        "str": "0xf01",
+        "stock": "0xf7f",
+        "grn": "0xf81"
+      },
+      "end": "0xffc",
+      "wsola": {
+        "trp": "0x46",
+        "copy": "0x57",
+        "wsb": "0x6f"
+      },
+      "loopscan": {
+        "lsc": "0xc",
+        "lhook": "0x23",
+        "lh_t": "0x29"
+      },
+      "probe": false,
+      "duck": true,
+      "block": "0xd3c",
+      "y_idle": "0x1600",
+      "y_burn": "0x1601",
+      "y_blocks": "0x1602",
+      "base": "0x806f37c"
+    },
+    "stockplus": {
+      "prev": {
+        "btn": "0x806dfe6",
+        "knob": "0x806f252",
+        "ledtask": "0x806f2b6"
+      },
+      "tables": "0x8016880",
+      "v2": true,
+      "k6swap": true,
+      "wait": true,
+      "k8sync": true,
+      "fitflag": true,
+      "t_spd": "0x8016e9c",
+      "k3sync": true,
+      "ui": true,
+      "labels": {
+        "c_spst": "0x806ff38",
+        "c_spblk": "0x806ff44",
+        "c_spsum": "0x806ff54",
+        "c_spok": "0x806ff68",
+        "c_spval_a": "0x806ff8a",
+        "c_spput_a": "0x806ffb0",
+        "c_spdirty": "0x806fff8",
+        "c_spreset": "0x807000e",
+        "c_spvalid": "0x8070032",
+        "c_spview": "0x8070040",
+        "c_spheld": "0x8070066",
+        "c_spshift": "0x807006c",
+        "c_spbtn": "0x8070078",
+        "c_spknob": "0x8070112",
+        "c_sqblk": "0x80701fe",
+        "c_sqsum": "0x807020e",
+        "c_sqok": "0x8070222",
+        "c_sqval": "0x8070244",
+        "c_sqput": "0x807026a",
+        "c_spval": "0x80702b2",
+        "c_spput": "0x80702da",
+        "c_spint": "0x80702fc",
+        "c_spw": "0x8070314",
+        "c_spvd": "0x807032a",
+        "c_spdsp": "0x807034c",
+        "c_k8r": "0x80704e2",
+        "c_k8sync": "0x8070532",
+        "c_k3r": "0x80705a2",
+        "c_k3sync": "0x80705f2",
+        "c_spgrain": "0x8070664",
+        "c_spled": "0x807069a"
+      },
+      "noblink": true,
+      "base": "0x806ff38"
+    },
+    "fixedrec": {
+      "calls": [
+        "0x803cea0",
+        "0x8058fe0"
+      ],
+      "labels": {
+        "c_frbpm": "0x8070908"
+      },
+      "base": "0x8070908"
+    },
+    "core0": {
+      "dspz": {
+        "raw": 27174,
+        "packed": 23506,
+        "ring": "0x2000",
+        "stage": "0x2004ec00",
+        "state": "0x2004ee00",
+        "hole": [
+          [
+            "0x801a838",
+            "0x801fa82"
+          ],
+          [
+            "0x801fc05",
+            "0x8020805"
+          ],
+          [
+            "0x8062522",
+            "0x8062aae"
+          ],
+          [
+            "0x80167fc",
+            "0x8016880"
+          ],
+          [
+            "0x8063028",
+            "0x806335e"
+          ],
+          [
+            "0x806f8b7",
+            "0x806fc2d"
+          ],
+          [
+            "0x806febc",
+            "0x806ff38"
+          ]
+        ],
+        "pieces": [
+          [
+            20942,
+            0
+          ],
+          [
+            2552,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ]
+      },
+      "dzmore": {
+        "blocks": [
+          [
+            "0x8062130",
+            2430,
+            1010
+          ],
+          [
+            "0x80101f0",
+            42567,
+            26124
+          ],
+          [
+            "0x8062f20",
+            1086,
+            264
+          ],
+          [
+            "0x806f3cc",
+            2145,
+            1259
+          ],
+          [
+            "0x806fd10",
+            552,
+            428
+          ]
+        ],
+        "freed": 3384
+      },
+      "labels": {
+        "c_d0up": "0x8070944",
+        "c_dzs": "0x807097a",
+        "c_dzp": "0x807098e"
+      },
+      "blocks": [
+        "0x8070cfc",
+        "0x8070d5c"
+      ],
+      "ld": "0x3fe0",
+      "ld_words": 30,
+      "segs": [
+        [
+          "0x2000",
+          7
+        ],
+        [
+          "0x3000",
+          1524
+        ],
+        [
+          "0x224",
+          2
+        ],
+        [
+          "0x3f50",
+          65
+        ],
+        [
+          "0x3b00",
+          1092
+        ],
+        [
+          "0x2600",
+          644
+        ],
+        [
+          "0x224",
+          2
+        ],
+        [
+          "0x2e00",
+          474
+        ],
+        [
+          "0x224",
+          2
+        ],
+        [
+          "0x5c0",
+          2
+        ],
+        [
+          "0x2010",
+          1216
+        ],
+        [
+          "0x2890",
+          8
+        ],
+        [
+          "0x804c81",
+          257
+        ],
+        [
+          "0x805000",
+          273
+        ],
+        [
+          "0x2898",
+          413
+        ],
+        [
+          "0x239",
+          2
+        ],
+        [
+          "0x282",
+          2
+        ],
+        [
+          "0x2a9e",
+          18
+        ],
+        [
+          "0x36c4",
+          8
+        ],
+        [
+          "0x3f44",
+          12
+        ],
+        [
+          "0x288b",
+          5
+        ],
+        [
+          "0x30",
+          8
+        ],
+        [
+          "0x1c5c",
+          4
+        ],
+        [
+          "0x3948",
+          134
+        ],
+        [
+          "0x2d7b",
+          94
+        ],
+        [
+          "0x3f92",
+          66
+        ],
+        [
+          "0x365a",
+          27
+        ],
+        [
+          "0x3fd4",
+          11
+        ],
+        [
+          "0x2007",
+          7
+        ],
+        [
+          "0x25c2",
+          39
+        ],
+        [
+          "0x24d0",
+          154
+        ],
+        [
+          "0x35f4",
+          102
+        ],
+        [
+          "0x10",
+          32
+        ],
+        [
+          "0x126",
+          2
+        ],
+        [
+          "0x19f1",
+          1
+        ],
+        [
+          "0x19f3",
+          1
+        ],
+        [
+          "0x2",
+          7
+        ],
+        [
+          "0x38",
+          5
+        ],
+        [
+          "0x1adf",
+          2
+        ],
+        [
+          "0x1ae9",
+          5
+        ],
+        [
+          "0x256a",
+          85
+        ],
+        [
+          "0x1fed",
+          15
+        ],
+        [
+          "0x3aed",
+          16
+        ],
+        [
+          "0x39ce",
+          30
+        ],
+        [
+          "0x2ab0",
+          625
+        ],
+        [
+          "0x36d0",
+          630
+        ],
+        [
+          "0x2a37",
+          103
+        ],
+        [
+          "0x2d40",
+          59
+        ],
+        [
+          "0x46",
+          82
+        ],
+        [
+          "0x98",
+          104
+        ],
+        [
+          "0x2dda",
+          34
+        ],
+        [
+          "0x2fda",
+          36
+        ],
+        [
+          "0x3675",
+          79
+        ],
+        [
+          "0x25ee",
+          18
+        ],
+        [
+          "0x2d21",
+          30
+        ],
+        [
+          "0x2884",
+          7
+        ],
+        [
+          "0x39ed",
+          17
+        ],
+        [
+          "0x3a00",
+          237
+        ],
+        [
+          "0x224",
+          2
+        ]
+      ]
+    },
+    "granular0": {
+      "gr": "0x3000",
+      "words": 7,
+      "x": "0x1400",
+      "lb": "0x1500",
+      "outb": "0x1410",
+      "save": "0x1440",
+      "note": true,
+      "stereo": true,
+      "multi": true,
+      "sp": true,
+      "sl": true,
+      "base": "0x8070944"
+    },
+    "granpage": {
+      "prev": {
+        "btn": "0x8070078",
+        "knob": "0x8070112",
+        "ledtask": "0x807069a",
+        "stock_btn": "0x806dfe6",
+        "srec": "0x806ee98"
+      },
+      "tables": "0x8019760",
+      "note": true,
+      "v2": true,
+      "ui": true,
+      "menu2": true,
+      "env": true,
+      "multi": true,
+      "labels": {
+        "c_gpst": "0x80197b0",
+        "c_gpblk": "0x80197bc",
+        "c_gpsum": "0x80197cc",
+        "c_gpb": "0x80197e0",
+        "c_gpfix": "0x8019808",
+        "c_gpinit": "0x8019814",
+        "c_gnblk": "0x8019854",
+        "c_gnsum": "0x8019864",
+        "c_gnfix": "0x8019878",
+        "c_gnb": "0x8019884",
+        "c_gninit": "0x80198a6",
+        "c_gnram": "0x80198fc",
+        "c_gnpend": "0x801990c",
+        "c_gnslot": "0x8019922",
+        "c_gnv": "0x8019948",
+        "c_gnp": "0x8019988",
+        "c_gnassign": "0x80199ca",
+        "c_gndrop": "0x8019a1c",
+        "c_gnw": "0x8019a54",
+        "c_gnwv": "0x8019a6a",
+        "c_gpval": "0x8019ac8",
+        "c_gpput": "0x8019aec",
+        "c_gpbyte": "0x8019b0a",
+        "c_gpsetb": "0x8019b1a",
+        "c_gpdirty": "0x8019b36",
+        "c_gpw": "0x8019b48",
+        "c_gpnote": "0x8019b64",
+        "c_gpwx": "0x8019b94",
+        "c_gpmst": "0x8019c02",
+        "c_gpmflags": "0x8019c12",
+        "c_gpgran": "0x8019c38",
+        "c_gpmopen": "0x8019c5c",
+        "c_gpmshut": "0x8019cda",
+        "c_gpmact": "0x8019d0a",
+        "c_gpmpad": "0x8019d82",
+        "c_gpmrel": "0x8019dbc",
+        "c_gpsrpad": "0x8019de4",
+        "c_gpbtn": "0x8019e10",
+        "c_gpknob": "0x8019ef6",
+        "c_gpcd": "0x8019f52",
+        "c_gpxpad": "0x8019f90",
+        "c_gpled": "0x8019fbe",
+        "c_gpdsp": "0x8019fe2"
+      },
+      "noblink": true,
+      "base": "0x8019760"
+    },
+    "startfix": {
+      "state": "0x2004ef44",
+      "window": 64,
+      "kmax": 32,
+      "always": null,
+      "labels": {
+        "c_sfst": "0x8070d5c",
+        "c_sfmode": "0x8070d68",
+        "c_sforig": "0x8070dac",
+        "c_sfcb": "0x8070db4"
+      },
+      "base": "0x8070d5c"
+    },
+    "dsprd": {
+      "labels": {
+        "c_d16r": "0x801a7f8"
+      },
+      "base": "0x801a7f8"
+    },
+    "stereorec": {
+      "prev_led": "0x8019fbe",
+      "stf": "0x16ee",
+      "stq": "0x16ef",
+      "labels": {
+        "c_srst": "0x8070e10",
+        "c_srw0": "0x8070e1e",
+        "c_srr0": "0x8070e34",
+        "c_srrd": "0x8070e46",
+        "c_srjob": "0x8070e54",
+        "c_srproc": "0x8070ef8",
+        "c_srstf": "0x8070fc0",
+        "c_srocc": "0x8070fe2",
+        "c_srfun": "0x8071004",
+        "c_srend": "0x80710a0",
+        "c_srarm": "0x80710e0",
+        "c_srstop": "0x8071188",
+        "c_srfstart": "0x80711b8",
+        "c_srfstop": "0x80711f4",
+        "c_srfsaved": "0x8071216",
+        "c_srled": "0x807123c"
+      },
+      "base": "0x8070e10"
+    },
+    "sdyield": {
+      "block": "0x2004f3f0",
+      "after_ms": 2,
+      "labels": {
+        "c_sdy": "0x8071290"
+      },
+      "base": "0x8071290"
+    },
+    "stfit": {
+      "prev": {
+        "pad": "0x8019f90",
+        "ledtask": "0x807123c"
+      },
+      "block": "0x2004f404",
+      "t_spd": "0x8016e9c",
+      "labels": {
+        "c_sfst": "0x8071338",
+        "c_sfok": "0x8071348",
+        "c_sffit": "0x8071362",
+        "c_sfdiv": "0x8071372",
+        "c_sfv": "0x8071396",
+        "c_sfopt": "0x80713e8",
+        "c_sfeff": "0x8071498",
+        "c_sfoff": "0x80714c4",
+        "c_sfapply": "0x80714e6",
+        "c_sfpad": "0x8071522",
+        "c_sfinv": "0x80715ac",
+        "c_sfled": "0x80715ca"
+      },
+      "base": "0x8071338"
+    },
+    "stepgate": {
+      "prev": {
+        "press": "0x805cb04",
+        "rel": "0x805ccf0",
+        "mpad": "0x8056f7c",
+        "ledtask": "0x80715ca"
+      },
+      "block": "0x30c",
+      "ram": "0x2004f438",
+      "labels": {
+        "c_sgram": "0x80716b8",
+        "c_sgblk": "0x80716c8",
+        "c_sgget": "0x8071700",
+        "c_sgput": "0x807171c",
+        "c_sgstep": "0x807176e",
+        "c_sgsvt": "0x8071782",
+        "c_sgms": "0x80717a4",
+        "c_sgset": "0x80717fa",
+        "c_sghit": "0x8071818",
+        "c_sgpress": "0x8071828",
+        "c_sgrel": "0x80718b2",
+        "c_sgheld": "0x807198e",
+        "c_sgmpad": "0x80719a0",
+        "c_sgled": "0x8071a30"
+      },
+      "base": "0x80716b8"
+    },
+    "dqclear": {
+      "prev": {
+        "pspad": "0x806d928"
+      },
+      "labels": {
+        "c_dcpad": "0x806fec0"
+      },
+      "base": "0x806fec0"
+    },
+    "setsave": {
+      "prev": {
+        "ledtask": "0x8071a30"
+      },
+      "labels": {
+        "c_ssled": "0x8071b04"
+      },
+      "base": "0x8071b04"
+    },
+    "usbmerge": {
+      "prev": {
+        "post": "0x806e7dc",
+        "pad": "0x806e98e",
+        "ledtask": "0x8071b04"
+      },
+      "labels": {
+        "c_umin": "0x80661ec",
+        "c_umpad": "0x8066234",
+        "c_umled": "0x8066262"
+      },
+      "base": "0x80661ec"
+    },
+    "arpext": {
+      "prev": {
+        "on": "0x803f5a8",
+        "off": "0x803f660",
+        "pad": "0x8066234",
+        "ledtask": "0x8066262"
+      },
+      "labels": {
+        "c_axtrk": "0x8020600",
+        "c_axon": "0x802063c",
+        "c_axoff": "0x80206c6",
+        "c_axpad": "0x8020724",
+        "c_axled": "0x8020752"
+      },
+      "base": "0x8020600"
+    },
+    "gmmode": {
+      "prev": {
+        "on": "0x8031f9c",
+        "off": "0x8031fc6",
+        "pad": "0x8020724",
+        "knob": "0x805211c",
+        "ledtask": "0x8020752"
+      },
+      "block": "0x318",
+      "labels": {
+        "c_gmblk": "0x8071bcc",
+        "c_gmis": "0x8071c04",
+        "c_gmnote": "0x8071c16",
+        "c_gmput": "0x8071c2e",
+        "c_gmram": "0x8071c7c",
+        "c_gmsend": "0x8071c8c",
+        "c_gmtxon": "0x8071cc2",
+        "c_gmtxoff": "0x8071cfc",
+        "c_gmrx": "0x8071d2e",
+        "c_gmpad": "0x8071d98",
+        "c_gmknob": "0x8071dc6",
+        "c_gmled": "0x8071e6a",
+        "c_gmkh": "0x8071f34"
+      },
+      "base": "0x8071bbc"
+    },
+    "qfull": {
+      "labels": {
+        "c_qfw": "0x8071f38"
+      },
+      "base": "0x8071f38"
+    },
+    "autorel": {
+      "prev": {
+        "press": "0x8071828",
+        "rel": "0x80718b2",
+        "ledtask": "0x8071e6a"
+      },
+      "keep": true,
+      "init": true,
+      "labels": {
+        "c_arram": "0x8063040",
+        "c_arpat": "0x8063050",
+        "c_arstock": "0x8063070",
+        "c_arplay": "0x8063078",
+        "c_arbase": "0x806312e",
+        "c_arbg": "0x8063142",
+        "c_artake": "0x8063152",
+        "c_arrelease": "0x806318a",
+        "c_arrem": "0x80631f8",
+        "c_arvel": "0x80631fc",
+        "c_arsteps": "0x8063228",
+        "c_arpress": "0x8063234",
+        "c_arrel": "0x806328e",
+        "c_arled": "0x80632b6"
+      },
+      "base": "0x8063030"
+    },
+    "cue": {
+      "prev": {
+        "knob": "0x806aca0",
+        "ledtask": "0x80632b6"
+      },
+      "labels": {
+        "c_curam": "0x8071fb8",
+        "c_cumuted": "0x8071fd6",
+        "c_cumute": "0x8071fee",
+        "c_cuparam": "0x8072028",
+        "c_cuknob": "0x80720b0",
+        "c_cusend": "0x8072144",
+        "c_culed": "0x807215e"
+      },
+      "base": "0x8071fb8"
+    },
+    "linein": {
+      "prev": {
+        "pad": "0x8019d82",
+        "ledtask": "0x807215e"
+      },
+      "ui": true,
+      "fx": true,
+      "srcdim": true,
+      "excl": "0x2d40",
+      "labels": {
+        "c_liblk": "0x807226c",
+        "c_liget": "0x807229a",
+        "c_liput": "0x80722ae",
+        "c_liram": "0x80722ce",
+        "c_lipad": "0x80722de",
+        "c_liw": "0x807239c",
+        "c_liwk": "0x80723ae",
+        "c_liled": "0x807242c"
+      },
+      "base": "0x807226c"
+    },
+    "slink": {
+      "prev": {
+        "param": "0x8072028",
+        "queue": "0x8071f38",
+        "pad": "0x80722de",
+        "ledtask": "0x807242c"
+      },
+      "ui": true,
+      "labels": {
+        "c_slram": "0x8072524",
+        "c_slm": "0x8072534",
+        "c_slblk": "0x8072540",
+        "c_slget": "0x807256e",
+        "c_slput": "0x8072584",
+        "c_slp": "0x80725a2",
+        "c_slroom": "0x80725f8",
+        "c_slq": "0x807264c",
+        "c_slpad": "0x80726c8",
+        "c_slled": "0x8072716"
+      },
+      "base": "0x8072524"
+    },
+    "synthpage": {
+      "prev": {
+        "pad": "0x80726c8",
+        "knob": "0x8019ef6",
+        "ledtask": "0x8072716",
+        "rel": "0x8019dbc"
+      },
+      "tables": "0x80727c8",
+      "va": true,
+      "ui": true,
+      "menu2": true,
+      "env": true,
+      "spall": true,
+      "labels": {
+        "c_syram": "0x80727c8",
+        "c_sysum": "0x80727d8",
+        "c_syb": "0x80727ec",
+        "c_syslot": "0x8072830",
+        "c_syv": "0x8072854",
+        "c_syvr": "0x8072858",
+        "c_sypend": "0x80728aa",
+        "c_syp": "0x80728d4",
+        "c_sypr": "0x80728d8",
+        "c_syassign": "0x8072934",
+        "c_sypage": "0x80729a8",
+        "c_sysetpg": "0x80729c8",
+        "c_sydrop": "0x80729e6",
+        "c_sylidrop": "0x8072a16",
+        "c_sywv": "0x8072a3e",
+        "c_sydt": "0x8072a42",
+        "c_syevr": "0x8072a46",
+        "c_syext": "0x8072a4a",
+        "c_sycd": "0x8072a4e",
+        "c_sydual": "0x8072a58",
+        "c_syword": "0x8072a94",
+        "c_sywr": "0x8072cb2",
+        "c_sypad": "0x8072ce8",
+        "c_sysnd": "0x8072e28",
+        "c_syrel": "0x8072ec8",
+        "c_syknob": "0x8072f9a",
+        "c_synoff": "0x8073018",
+        "c_syled": "0x8073032"
+      },
+      "noblink": true,
+      "base": "0x80727c8"
+    },
+    "envpage": {
+      "prev": {
+        "knob": "0x8072f9a",
+        "ledtask": "0x8073032"
+      },
+      "tables": "0x8073440",
+      "block": "0x148",
+      "labels": {
+        "c_evsum": "0x80734aa",
+        "c_evb": "0x80734bc",
+        "c_evon": "0x80734fc",
+        "c_evget": "0x8073524",
+        "c_evset": "0x8073586",
+        "c_evword": "0x8073618",
+        "c_evk1": "0x8073630",
+        "c_evk2": "0x807363a",
+        "c_evknob": "0x807389c",
+        "c_evled": "0x8073942",
+        "c_evmx": "0x8073a7c"
+      },
+      "noblink": true,
+      "base": "0x8073440"
+    },
+    "spall": {
+      "prev": {
+        "knob": "0x807389c",
+        "ledtask": "0x8073942"
+      },
+      "tables": "0x8073a88",
+      "block": "0x15e",
+      "sites": {
+        "dsp": [
+          "0x8070708"
+        ],
+        "k8": [
+          "0x8070596"
+        ],
+        "k3": [
+          "0x8070658"
+        ],
+        "reset": [
+          "0x80700e6"
+        ],
+        "copy": [
+          "0x80700ce"
+        ]
+      },
+      "labels": {
+        "c_wsb": "0x8073a88",
+        "c_wsget": "0x8073ad0",
+        "c_wsvd": "0x8073ae6",
+        "c_wsset": "0x8073aea",
+        "c_s0snd": "0x8073b12",
+        "c_s0on": "0x8073b28",
+        "c_s0dsp": "0x8073b58",
+        "c_s0w": "0x8073cba",
+        "c_s0reset": "0x8073cfe",
+        "c_s0copy": "0x8073d1c",
+        "c_s0knob": "0x8073d4c",
+        "c_s0led": "0x8073dd0"
+      },
+      "base": "0x8073a88"
+    },
+    "vismet": {
+      "slot": "0x2004f748",
+      "count_click": "0x806a82e",
+      "prev_led": "0x8073dd0",
+      "labels": {
+        "c_vmbeat_stock": "0x8073e60",
+        "c_vmbeat": "0x8073e68",
+        "c_vmclick": "0x8073ec6",
+        "c_vmled": "0x8073efe"
+      },
+      "base": "0x8073e60"
+    },
+    "clkci": {
+      "slot": "0x2004ee64",
+      "prev_btn": "0x8019e10",
+      "prev_led": "0x8073efe",
+      "labels": {
+        "c_ckblk": "0x8062530",
+        "c_ckready": "0x8062548",
+        "c_ckmark": "0x8062566",
+        "c_ckclick": "0x806258c",
+        "c_ckplay": "0x80625a0",
+        "c_ckbegin": "0x80625de",
+        "c_ckcancel": "0x8062640",
+        "c_ckabort": "0x8062654",
+        "c_ckrelease": "0x806267e",
+        "c_cktick": "0x80626c2",
+        "c_ckpulse": "0x8062740",
+        "c_ckbeat": "0x80627d4",
+        "c_ckmstart": "0x8062844",
+        "c_ckmstart_x": "0x8062856",
+        "c_ckmcont": "0x806285e",
+        "c_ckmcont_x": "0x8062870",
+        "c_ckmstop": "0x8062878",
+        "c_ckmstop_x": "0x806288a",
+        "c_ckmspp": "0x8062892",
+        "c_ckmspp_x": "0x80628ac",
+        "c_cksetmode": "0x80628b4",
+        "c_ckheld": "0x80628e4",
+        "c_ckrec": "0x8062928",
+        "c_ckplp0": "0x8062942",
+        "c_ckpled": "0x8062958",
+        "c_ckbtn": "0x806296a",
+        "c_ckled": "0x80629f4"
+      },
+      "base": "0x8062530"
+    },
+    "stepload": {
+      "labels": {
+        "c_stload": "0x8073f6c"
+      },
+      "base": "0x8073f6c"
+    },
+    "errled": {
+      "prev": "0x80629f4",
+      "checks": [
+        "call",
+        "call",
+        "vt"
+      ],
+      "labels": {
+        "c_erled": "0x8062a64"
+      },
+      "base": "0x8062a64"
+    },
+    "slinkofs": {
+      "prev": {
+        "param": "0x80725a2",
+        "queue": "0x807264c",
+        "pad": "0x8072ce8",
+        "knob": "0x8073d4c",
+        "load": "0x806e05c",
+        "ledtask": "0x8062a64"
+      },
+      "send": "0x8072028",
+      "own": "0x8071f38",
+      "labels": {
+        "c_soclampi": "0x80740b0",
+        "c_soclamp": "0x80740c2",
+        "c_soram": "0x80740d0",
+        "c_soput": "0x80740e0",
+        "c_sosel": "0x80740f2",
+        "c_sogap": "0x80740fe",
+        "c_soold": "0x807412a",
+        "c_somark": "0x8074142",
+        "c_sop": "0x807415c",
+        "c_soq": "0x80741f6",
+        "c_sobake": "0x8074228",
+        "c_socentre": "0x807425c",
+        "c_sopad": "0x807429a",
+        "c_sostock": "0x807430e",
+        "c_sofol": "0x8074340",
+        "c_soknob": "0x807436c",
+        "c_soload": "0x807439e",
+        "c_sotrk": "0x80743b6",
+        "c_soled": "0x8074438"
+      },
+      "base": "0x80740b0"
+    },
+    "smodes": {
+      "prev": {
+        "pad": "0x807429a",
+        "rel": "0x8072ec8",
+        "ledtask": "0x8074438"
+      },
+      "labels": {
+        "c_smram": "0x8074508",
+        "c_smview": "0x8074518",
+        "c_smline": "0x807452c",
+        "c_smplay": "0x807454e",
+        "c_smswal": "0x80745b6",
+        "c_smpad": "0x80745cc",
+        "c_smrel": "0x807468a",
+        "c_smled": "0x80746b4"
+      },
+      "base": "0x8074508"
+    },
+    "fxroute": {
+      "prev": {
+        "param": "0x807415c",
+        "ledtask": "0x80746b4"
+      },
+      "fxz": "0x2d40",
+      "labels": {
+        "c_frram": "0x8074768",
+        "c_frp": "0x8074778",
+        "c_frbit": "0x80747b2",
+        "c_frflush": "0x80747c4",
+        "c_frled": "0x80747e0"
+      },
+      "more": true,
+      "base": "0x8074768"
+    },
+    "autoinit": {
+      "prev": {
+        "press": "0x8063234",
+        "rel": "0x806328e",
+        "pad": "0x80745cc",
+        "rel_p": "0x807468a",
+        "btn": "0x806296a",
+        "ledtask": "0x80747e0",
+        "save0": "0x80472e2",
+        "save1": "0x8047270"
+      },
+      "labels": {
+        "c_airam": "0x807488c",
+        "c_aiph": "0x807489c",
+        "c_aiknob": "0x80748c6",
+        "c_ailanes": "0x80748d6",
+        "c_aihas": "0x80748e4",
+        "c_aimode": "0x8074920",
+        "c_aiend": "0x8074932",
+        "c_aiks1": "0x8074958",
+        "c_aiprev": "0x8074968",
+        "c_aikg": "0x80749ca",
+        "c_aiks2": "0x80749d8",
+        "c_aiclr": "0x80749e6",
+        "c_aisnap": "0x8074a04",
+        "c_aisk": "0x8074a26",
+        "c_aiswal": "0x8074a5c",
+        "c_aiunsw": "0x8074a76",
+        "c_aipress": "0x8074a98",
+        "c_aicl1": "0x8074adc",
+        "c_airamp": "0x8074af2",
+        "c_aipv": "0x8074b22",
+        "c_airel": "0x8074b54",
+        "c_aiinit": "0x8074b70",
+        "c_aipad": "0x8074c60",
+        "c_aiin1": "0x8074c70",
+        "c_aiprel": "0x8074c86",
+        "c_aibtn": "0x8074ca2",
+        "c_aibrel": "0x8074cee",
+        "c_aisave0": "0x8074d2a",
+        "c_aisave1": "0x8074d40",
+        "c_aibrst": "0x8074d56",
+        "c_ailed": "0x8074d5e",
+        "c_aiauto": "0x8074e6a",
+        "c_aivel": "0x8074e7c"
+      },
+      "cue": true,
+      "latch": true,
+      "allpages": true,
+      "bootok": true,
+      "base": "0x807485c"
+    },
+    "dqchain": {
+      "prev": {
+        "s4": "0x804b060"
+      },
+      "labels": {
+        "c_dcs4": "0x8074eb8"
+      },
+      "last": true,
+      "base": "0x8074eb8"
+    },
+    "trigflash": {
+      "prev": {
+        "ledtask": "0x8074d5e"
+      },
+      "labels": {
+        "c_tfon": "0x806fba0",
+        "c_tfled": "0x806fbce"
+      },
+      "base": "0x806fba0"
+    },
+    "savedefer": {
+      "prev": {
+        "pad": "0x8071d98",
+        "ledtask": "0x806fbce"
+      },
+      "labels": {
+        "c_sdram": "0x802efc8",
+        "c_sdplay": "0x802efd8",
+        "c_sdon": "0x802efe2",
+        "c_sdsave": "0x802eff6",
+        "c_sdflush": "0x802f02c",
+        "c_sddisp": "0x802f05a",
+        "c_sdpad": "0x802f07e",
+        "c_sdled": "0x802f0b8"
+      },
+      "base": "0x802efc8"
+    },
+    "velcurve": {
+      "prev": {
+        "pad": "0x803d7fe",
+        "knob": "0x8071dc6",
+        "ledtask": "0x802f0b8"
+      },
+      "labels": {
+        "c_igdb": "0x806f924",
+        "c_igconv": "0x806f93e",
+        "c_igknob": "0x806f966",
+        "c_vcget": "0x806f9b8",
+        "c_vcpad": "0x806f9d4",
+        "c_vcknob": "0x806fa36",
+        "c_vcled": "0x806fab4"
+      },
+      "base": "0x806f8c0"
+    },
+    "modmx": {
+      "prev": {
+        "knob": "0x807436c",
+        "ledtask": "0x806fab4",
+        "pad": "0x8074c60",
+        "rel": "0x8074c86",
+        "note": "0x806fba0",
+        "s4": "0x8074eb8",
+        "dump": "0x8074778",
+        "srel": "0x8074b54"
+      },
+      "block": "0x180",
+      "labels": {
+        "c_mxram": "0x80750e4",
+        "c_mxro": "0x80750f4",
+        "c_mxrw": "0x8075116",
+        "c_mxbits": "0x807515e",
+        "c_mxbitw": "0x807518e",
+        "c_mxdget": "0x80751cc",
+        "c_mxdset": "0x80751f6",
+        "c_mxhb": "0x807521e",
+        "c_mxhok": "0x8075244",
+        "c_mxhrf": "0x807526a",
+        "c_mxhget": "0x80752b4",
+        "c_mxhset": "0x80752c6",
+        "c_mxpos": "0x807532c",
+        "c_mxposw": "0x807534e",
+        "c_mxeng": "0x807536e",
+        "c_mxsyr": "0x8075390",
+        "c_mxev": "0x80753cc",
+        "c_mxrk": "0x8075410",
+        "c_mxrk_l": "0x8075422",
+        "c_mxrk_f": "0x8075430",
+        "c_mxrk_n": "0x8075434",
+        "c_mxnth": "0x8075438",
+        "c_mxnth_l": "0x807544a",
+        "c_mxnth_f": "0x8075458",
+        "c_mxcl": "0x807545c",
+        "c_mxget": "0x8075550",
+        "c_mxset": "0x807562c",
+        "c_mxoff": "0x8075752",
+        "c_mxc": "0x807575e",
+        "c_mxadd": "0x807576c",
+        "c_mxspv": "0x8075784",
+        "c_mxwsv": "0x80757dc",
+        "c_mxgnv": "0x80757f6",
+        "c_mxsyv": "0x8075826",
+        "c_mxdump": "0x8075854",
+        "c_mxrecing": "0x80758bc",
+        "c_mxfree": "0x80758e4",
+        "c_mxfind": "0x8075926",
+        "c_mxrec": "0x8075962",
+        "c_mxgatet": "0x80759a8",
+        "c_mxinner": "0x80759f6",
+        "c_mxbase": "0x8075a70",
+        "c_mxrem": "0x8075a9c",
+        "c_mxkg": "0x8075ab0",
+        "c_mxks": "0x8075ada",
+        "c_mxpar": "0x8075b00",
+        "c_mxpput": "0x8075b46",
+        "c_mxrnd": "0x8075ba4",
+        "c_mxnote": "0x8075bb4",
+        "c_mxstep": "0x8075bfa",
+        "c_mxxd": "0x8075c82",
+        "c_mxxw": "0x8075cb2",
+        "c_mxxrec": "0x8075cf0",
+        "c_mxxclr": "0x8075d5e",
+        "c_mxpclr": "0x8075d80",
+        "c_mxsclr": "0x8075d98",
+        "c_mxaic": "0x8075dce",
+        "c_mxdup": "0x8075de4",
+        "c_mxprev": "0x8075e1c",
+        "c_mxsvr": "0x8075e34",
+        "c_mxramp": "0x8075ea6",
+        "c_mxdec": "0x8075f5e",
+        "c_mxhit": "0x8075f7c",
+        "c_mxsrc": "0x8075f86",
+        "c_mxmark": "0x807611a",
+        "c_mxtick": "0x8076186",
+        "c_mxcol": "0x80762ac",
+        "c_mxk1": "0x80763b8",
+        "c_mxled": "0x807649c",
+        "c_mxknob": "0x80765b8",
+        "c_mxpad": "0x8076890",
+        "c_mxinit": "0x8076910",
+        "c_mxrel": "0x807694e"
+      },
+      "base": "0x8074f98"
+    },
+    "fmpage": {
+      "prev": {
+        "pad": "0x8076890",
+        "rel": "0x807694e",
+        "knob": "0x80765b8",
+        "ledtask": "0x807649c"
+      },
+      "labels": {
+        "c_fmram": "0x80458e0",
+        "c_fmon": "0x8045924",
+        "c_fmv": "0x804593a",
+        "c_fmput": "0x8045958",
+        "c_fmset": "0x804597c",
+        "c_fmslot": "0x80459a8",
+        "c_fmswal": "0x80459d2",
+        "c_fmpad": "0x80459ea",
+        "c_fmrel": "0x8045a68",
+        "c_fmled": "0x8045a9e",
+        "c_plis": "0x8045b28",
+        "c_pltog": "0x8045b40",
+        "c_plon": "0x8045b58",
+        "c_plcopy": "0x8045bec",
+        "c_ploff": "0x8045c90",
+        "c_plfree": "0x8045ce0",
+        "c_plsync": "0x8045d1a",
+        "c_plpf": "0x8045d98"
+      },
+      "base": "0x80458d0"
+    },
+    "latch": {
+      "prev": {
+        "note": "0x8075bb4",
+        "npad": "0x806dd38",
+        "btn": "0x8074ca2",
+        "ledtask": "0x8045a9e"
+      },
+      "sites": {
+        "ins": "0x806d5f0",
+        "dels": "0x806d66a"
+      },
+      "labels": {
+        "c_lxram": "0x801a460",
+        "c_lxent": "0x801a478",
+        "c_lxtog": "0x801a488",
+        "c_lxview": "0x801a4e0",
+        "c_lxexp": "0x801a4fa",
+        "c_lxon": "0x801a552",
+        "c_lxains": "0x801a5b2",
+        "c_lxadel": "0x801a61e",
+        "c_lxpad": "0x801a68a",
+        "c_lxbtn": "0x801a6e0",
+        "c_lxled": "0x801a74a"
+      },
+      "base": "0x801a460"
+    },
+    "fm8page": {
+      "prev": {
+        "pad": "0x80459ea",
+        "rel": "0x8045a68",
+        "knob": "0x80765b8",
+        "btn": "0x801a6e0",
+        "ledtask": "0x801a74a",
+        "d0up": "0x8070944"
+      },
+      "labels": {
+        "c_f8ram": "0x8076994",
+        "c_f8rd": "0x80769ac",
+        "c_f8wr": "0x80769d4",
+        "c_f8ww": "0x80769e0",
+        "c_f8wk": "0x80769f8",
+        "c_f8src": "0x8076a08",
+        "c_f8dirty": "0x8076a40",
+        "c_f8load": "0x8076a6e",
+        "c_f8voice": "0x8076b7c",
+        "c_f8cv": "0x8076bc4",
+        "c_f8page": "0x8076f9e",
+        "c_f8opled": "0x8076fc6",
+        "c_f8edit": "0x8077014",
+        "c_f8kd": "0x8077042",
+        "c_f8kv": "0x807705e",
+        "c_f8kset": "0x80770ce",
+        "c_f8knob": "0x80771b2",
+        "c_f8cd": "0x80771f4",
+        "c_f8swal": "0x8077264",
+        "c_f8pad": "0x8077278",
+        "c_f8rel": "0x80773ea",
+        "c_f8btn": "0x8077446",
+        "c_f8led": "0x8077490",
+        "c_mmst": "0x8077720",
+        "c_f8ent": "0x8077744",
+        "c_mmmute": "0x8077804",
+        "c_mmshow": "0x807782a",
+        "c_f8shut": "0x8077850",
+        "c_mmoff": "0x807785e",
+        "c_mm7press": "0x8077874",
+        "c_mmrel": "0x807789a",
+        "c_mmn": "0x8077902",
+        "c_mmlink": "0x8077920",
+        "c_mmpad": "0x8077a48",
+        "c_mmtick": "0x8077aac",
+        "c_mmcls": "0x8077aea",
+        "c_mmlay": "0x8077b66",
+        "c_mmemit": "0x8077c3c",
+        "c_mmops": "0x8077c76"
+      },
+      "tables": {},
+      "p8alg": true,
+      "base": "0x8076994"
+    },
+    "projsnd": {
+      "prev": {
+        "save": [
+          "0x8074d2a",
+          "0x8074d40"
+        ],
+        "load": "0x807439e",
+        "ledtask": "0x8077490"
+      },
+      "labels": {
+        "c_psram": "0x8077e50",
+        "c_psst": "0x8077e5c",
+        "c_psint": "0x8077e6a",
+        "c_psio": "0x8077e84",
+        "c_pssize": "0x8077ecc",
+        "c_psfill": "0x8077ee2",
+        "c_pssave": "0x8077eee",
+        "c_pssv0": "0x8078080",
+        "c_pssv1": "0x8078096",
+        "c_psload": "0x807809a",
+        "c_psrtk": "0x80780b4",
+        "c_psrtk0": "0x80780b8",
+        "c_psapply": "0x80780ba",
+        "c_psled": "0x80781fa"
+      },
+      "base": "0x8077e50"
+    },
+    "esel": {
+      "prev": {
+        "pad": "0x8077278",
+        "rel": "0x80773ea",
+        "knob": "0x80771b2",
+        "ledtask": "0x80781fa"
+      },
+      "labels": {
+        "c_esram": "0x80782f4",
+        "c_esslots": "0x807830c",
+        "c_eseng": "0x8078332",
+        "c_esmode": "0x8078372",
+        "c_esset": "0x8078392",
+        "c_esdt": "0x80783fa",
+        "c_estrk": "0x8078470",
+        "c_esplay": "0x8078498",
+        "c_esswal": "0x80784ae",
+        "c_eslist": "0x80784d2",
+        "c_estick": "0x80784f8",
+        "c_espad": "0x8078500",
+        "c_esrel": "0x807875c",
+        "c_esknob": "0x8078800",
+        "c_esos2": "0x8078888",
+        "c_esvt": "0x8078a44",
+        "c_esvb": "0x8078a48",
+        "c_esvc": "0x8078a4c",
+        "c_osoff": "0x8078a50",
+        "c_oskey": "0x8078a72",
+        "c_oscost": "0x8078a82",
+        "c_oscls": "0x8078a92",
+        "c_escof": "0x8078ae0",
+        "c_escf1": "0x8078af2",
+        "c_esled": "0x8078b0a",
+        "c_esknobs": "0x8078d70",
+        "c_eswords": "0x8078de8",
+        "c_eschk": "0x8078ec0",
+        "c_esblink": "0x8078efa",
+        "c_esrvs": "0x8078f10",
+        "c_esw": "0x8078f46"
+      },
+      "tables": {
+        "ce": "0x8019418",
+        "cm": "0x8019428",
+        "fl": "0x801943c",
+        "un": "0x8019448",
+        "tog": "0x8019454",
+        "ret": "0x8019460",
+        "oc": "0x801946c",
+        "ic": "0x801949c",
+        "ug": "0x80194cc"
+      },
+      "ram": "0x2004eb80",
+      "base": "0x80782f4"
+    },
+    "vsel": {
+      "prev": {
+        "pad": "0x8078500",
+        "rel": "0x807875c",
+        "knob": "0x8078800",
+        "ledtask": "0x8078b0a"
+      },
+      "labels": {
+        "c_vsram": "0x8078fb4",
+        "c_vspage": "0x8078fcc",
+        "c_vsext": "0x8079026",
+        "c_vsdual": "0x8079098",
+        "c_vsextv": "0x80790ac",
+        "c_vspad": "0x80790d2",
+        "c_vsrel": "0x8079214",
+        "c_vsfwd": "0x80792b8",
+        "c_vsbit": "0x80792f0",
+        "c_vsenv": "0x8079308",
+        "c_vssp": "0x8079338",
+        "c_vsknob": "0x8079368",
+        "c_vscd": "0x80794bc",
+        "c_vsrec": "0x8079512",
+        "c_vsclamp": "0x807954e",
+        "c_vspend": "0x807955c",
+        "c_vsled": "0x8079584",
+        "c_vsknobled": "0x807967c",
+        "c_vskv": "0x80796ee"
+      },
+      "tables": {
+        "osc1": "0x80194dc",
+        "osc2": "0x80194ec",
+        "osc1s": "0x80194fc",
+        "xkey": "0x801950c",
+        "waves": "0x8019518",
+        "zones": "0x801951c",
+        "bip": "0x8019524"
+      },
+      "ram": "0x2004ee20",
+      "base": "0x8078fb4"
+    },
+    "rpatch": {
+      "prev": {
+        "pad": "0x80790d2",
+        "rel": "0x8079214",
+        "btn": "0x8077446",
+        "ledtask": "0x8079584",
+        "sycd": "0x8072a52",
+        "f8cd": "0x80771f8",
+        "gpcd": "0x8019f56",
+        "vscd": "0x80794c0",
+        "stock_btn": "0x806a6c8"
+      },
+      "labels": {
+        "c_rpram": "0x80798a0",
+        "c_rpcur": "0x80798b8",
+        "c_rpnib": "0x80798dc",
+        "c_rpsetn": "0x80798f8",
+        "c_rpio": "0x807991e",
+        "c_rpfill": "0x8079968",
+        "c_rpfm": "0x8079970",
+        "c_rpcls": "0x8079986",
+        "c_rpget": "0x80799d2",
+        "c_rpgap": "0x8079b52",
+        "c_rpput": "0x8079b98",
+        "c_rpscan": "0x8079c60",
+        "c_rpeng": "0x8079d52",
+        "c_rpcopy": "0x8079d96",
+        "c_rpoxv": "0x8079da2",
+        "c_rpoxl": "0x8079dc8",
+        "c_rpoxm": "0x8079e94",
+        "c_rpload": "0x8079efe",
+        "c_rpmake": "0x807a0dc",
+        "c_rpop": "0x807a234",
+        "c_rppend": "0x807a358",
+        "c_rprtk": "0x807a366",
+        "c_rppad": "0x807a3d0",
+        "c_rpsn": "0x807a538",
+        "c_rpsv": "0x807a54c",
+        "c_rpsnap": "0x807a57a",
+        "c_rpsyd": "0x807a608",
+        "c_rpf8d": "0x807a652",
+        "c_rpgpd": "0x807a69e",
+        "c_rpvsd": "0x807a6cc",
+        "c_rpclr": "0x807a742",
+        "c_rprel": "0x807a7ae",
+        "c_rpbtn": "0x807a7fa",
+        "c_rplsn": "0x807a838",
+        "c_rpled": "0x807a890"
+      },
+      "ram": "0x2004eaa0",
+      "base": "0x80798a0"
+    },
+    "mutate": {
+      "prev": {
+        "pad": "0x806c01c",
+        "rel": "0x804e8da",
+        "btn": "0x807a742",
+        "ledtask": "0x807a890",
+        "ssave": "0x806beb8",
+        "scopy": "0x806bee8"
+      },
+      "labels": {
+        "c_mtrnd": "0x807aa24",
+        "c_mtgen": "0x807aa52",
+        "c_mtss": "0x807ab72",
+        "c_mtck": "0x807ab7e",
+        "c_mtsum": "0x807ab96",
+        "c_mtg": "0x807aba4",
+        "c_mtsc": "0x807abda",
+        "c_mtscv": "0x807abf8",
+        "c_mtcp": "0x807ac24",
+        "c_mtload": "0x807ac32",
+        "c_mtoff": "0x807ac5e",
+        "c_mtdo": "0x807ac7a",
+        "c_mtnext": "0x807acc2",
+        "c_mtme": "0x807ad76",
+        "c_mtssave": "0x807add8",
+        "c_mtscopy": "0x807ae14",
+        "c_mtpp": "0x807ae3c",
+        "c_mtpr": "0x807aec8",
+        "c_mtbtn": "0x807aee4",
+        "c_mtled": "0x807afa2"
+      },
+      "base": "0x807aa08"
+    },
+    "tabpack": {
+      "prev": "0x8070944",
+      "labels": {
+        "c_tbunp": "0x807b1ee",
+        "c_tbup": "0x807b2a2",
+        "c_tb1": "0x807b2ba"
+      },
+      "regions": {
+        "stockplus": "0x8016880",
+        "synthpage_v": "0x801738c",
+        "synthpage": "0x8017454",
+        "envpage_a": "0x801796c",
+        "envpage_l": "0x8017b6c",
+        "envpage_b": "0x8017d6c",
+        "spall": "0x8017e6c",
+        "modmx": "0x1780",
+        "fm8page": "0x8018090",
+        "esel_t": "0x8019418",
+        "vsel_t": "0x80194dc",
+        "rpatch_t": "0x8019534",
+        "rpatch": "0x33f0"
+      },
+      "stream": 36,
+      "raw": 13056,
+      "flash": [
+        "0x8016880",
+        "0x8019760",
+        "0x801a834"
+      ],
+      "written": [
+        [
+          "0x1780",
+          "0x1b98"
+        ],
+        [
+          "0x33f0",
+          "0x33f8"
+        ]
+      ],
+      "base": "0x807b194"
+    },
+    "fxseq": {
+      "prev": {
+        "s4": "0x8075bfa",
+        "brel": "0x8074cee",
+        "note": "0x801a552",
+        "pad": "0x807a3d0",
+        "rel": "0x807a7ae",
+        "btn": "0x807aee4",
+        "knob": "0x80720b0",
+        "ledtask": "0x807afa2",
+        "svc": "0x802677a",
+        "txon": "0x8071cc2"
+      },
+      "ram": "0x2004f0e8",
+      "labels": {
+        "c_fxr": "0x807b2e4",
+        "c_fxrec": "0x807b306",
+        "c_fxis": "0x807b32c",
+        "c_pgis": "0x807b340",
+        "c_pgtk": "0x807b354",
+        "c_pgsend": "0x807b37e",
+        "c_pgview": "0x807b3a8",
+        "c_pgtxon": "0x807b3ca",
+        "c_fxset": "0x807b42c",
+        "c_fxget": "0x807b44a",
+        "c_fxty": "0x807b456",
+        "c_fxthr": "0x807b462",
+        "c_fxgfx": "0x807b522",
+        "c_dgon": "0x807b57a",
+        "c_dgthr": "0x807b5ca",
+        "c_dgtk": "0x807b608",
+        "c_fxmwv": "0x807b6e4",
+        "c_fxmw": "0x807b716",
+        "c_fxmled": "0x807b734",
+        "c_fxmm": "0x807b7b6",
+        "c_fxmst": "0x807b7ee",
+        "c_fxmpad": "0x807b8aa",
+        "c_fxoff1": "0x807b922",
+        "c_fxon": "0x807b96a",
+        "c_fxtk": "0x807b9a2",
+        "c_fxdo": "0x807b9ca",
+        "c_fxsmp": "0x807ba98",
+        "c_fxs4": "0x807baaa",
+        "c_fxsnd": "0x807bb44",
+        "c_fxfull": "0x807bbe6",
+        "c_fxapply": "0x807bc06",
+        "c_fxunl": "0x807bc4a",
+        "c_fxof": "0x807bc56",
+        "c_fxgp": "0x807bc7e",
+        "c_fxgr": "0x807bc82",
+        "c_fxview": "0x807bccc",
+        "c_fxsel": "0x807bcec",
+        "c_fxsw": "0x807bd10",
+        "c_fxpad": "0x807bd34",
+        "c_fxhold": "0x807bf0c",
+        "c_fxrel": "0x807bf7e",
+        "c_fxbtn": "0x807c00a",
+        "c_fxbrel": "0x807c038",
+        "c_fxmix": "0x807c052",
+        "c_fxknob": "0x807c072",
+        "c_fxcol": "0x807c214",
+        "c_fxled": "0x807c23a",
+        "c_dgled": "0x807c406",
+        "c_pgled": "0x807c45a",
+        "c_fxkl": "0x807c474",
+        "c_fxhp": "0x807c49a",
+        "c_fxhr": "0x807c49e",
+        "c_fxvp": "0x807c4f8",
+        "c_fxvr": "0x807c4fc",
+        "c_fxst": "0x807c54c",
+        "c_fxdef": "0x807c570",
+        "c_fxlis": "0x807c5a6",
+        "c_fxsrc": "0x807c5ca",
+        "c_fxord": "0x807c5f4"
+      },
+      "base": "0x807b2d4"
+    },
+    "fwid": {
+      "cont": "0x8026dec",
+      "labels": {
+        "c_fwin": "0x807c63c"
+      },
+      "base": "0x807c63c"
+    },
+    "looper": {
+      "prev": {
+        "pad": "0x807bd34",
+        "rel": "0x807bf7e",
+        "knob": "0x807c072",
+        "s4": "0x807baaa",
+        "ledtask": "0x807c23a"
+      },
+      "ram": "0x2004f148",
+      "labels": {
+        "c_lpr": "0x807c6e0",
+        "c_lpw": "0x807c6f8",
+        "c_lphw": "0x807c706",
+        "c_lprw": "0x807c712",
+        "c_lpok": "0x807c718",
+        "c_lpgrid": "0x807c740",
+        "c_lptick": "0x807c74c",
+        "c_lpplay": "0x807c75c",
+        "c_lpframes": "0x807c766",
+        "c_lpstart": "0x807c796",
+        "c_lpstop": "0x807c838",
+        "c_lphead": "0x807c84e",
+        "c_lpend": "0x807c87e",
+        "c_lptk": "0x807c88e",
+        "c_lpnbt": "0x807c920",
+        "c_lps4": "0x807c92a",
+        "c_lppad": "0x807c93e",
+        "c_lprel": "0x807ca80",
+        "c_lpknob": "0x807cb70",
+        "c_lpled": "0x807cbae"
+      },
+      "base": "0x807c6e0"
+    },
+    "xlanes": {
+      "prev": {
+        "s4": "0x807c92a",
+        "ledtask": "0x807cbae",
+        "save": [
+          "0x8078080",
+          "0x8078096"
+        ],
+        "load": "0x807809a",
+        "pclr": "0x8075d80",
+        "sclr": "0x8075d98",
+        "dup": "0x8075de4",
+        "aic": "0x8075dce"
+      },
+      "labels": {
+        "c_lnram": "0x807cdec",
+        "c_lnmsc": "0x807cdfa",
+        "c_lnaddr": "0x807ce0a",
+        "c_lnkill": "0x807ce44",
+        "c_lnhealth": "0x807ce7c",
+        "c_lnwr": "0x807cf0e",
+        "c_lnget": "0x807cf36",
+        "c_lnput": "0x807cf5e",
+        "c_lnfind": "0x807cf94",
+        "c_lnalloc": "0x807cfba",
+        "c_lnfreet": "0x807d000",
+        "c_lninit": "0x807d01c",
+        "c_lnstep2": "0x807d0e6",
+        "c_lnstep": "0x807d1d0",
+        "c_lnr1": "0x807d208",
+        "c_lnramp": "0x807d2b8",
+        "c_lnxrec": "0x807d2f8",
+        "c_lnpidx": "0x807d384",
+        "c_lnclp": "0x807d3be",
+        "c_lncopy": "0x807d40a",
+        "c_lnpcl": "0x807d4a4",
+        "c_lnscl": "0x807d4cc",
+        "c_lnaic": "0x807d506",
+        "c_lndup": "0x807d528",
+        "c_lnxcl": "0x807d560",
+        "c_lnsave": "0x807d57c",
+        "c_lnsv0": "0x807d73a",
+        "c_lnsv1": "0x807d74c",
+        "c_lnload": "0x807d750",
+        "c_lnnew": "0x807d77a",
+        "c_lnread": "0x807d784",
+        "c_lnfetch": "0x807d79a",
+        "c_lnled": "0x807d908"
+      },
+      "regs": "0x807cd5c",
+      "cb": "0x2004f760",
+      "nmax": 122,
+      "cb_end": 704,
+      "regions": [
+        [
+          "0x100",
+          30,
+          0,
+          "0x0"
+        ],
+        [
+          "0x1b98",
+          5,
+          0,
+          "0x0"
+        ],
+        [
+          "0x2004fa20",
+          3,
+          0,
+          "0x0"
+        ],
+        [
+          "0x2000",
+          26,
+          1,
+          "0x0"
+        ],
+        [
+          "0x3c40",
+          5,
+          1,
+          "0x0"
+        ],
+        [
+          "0x2004ec00",
+          2,
+          1,
+          "0x0"
+        ],
+        [
+          "0x40024000",
+          21,
+          2,
+          "0x0"
+        ],
+        [
+          "0x20007b9c",
+          6,
+          3,
+          "0x2000879c"
+        ],
+        [
+          "0x2000891c",
+          6,
+          3,
+          "0x2000911c"
+        ],
+        [
+          "0x20009184",
+          6,
+          3,
+          "0x20009684"
+        ],
+        [
+          "0x200096f8",
+          6,
+          3,
+          "0x20009bf8"
+        ],
+        [
+          "0x2000b1bc",
+          6,
+          3,
+          "0x2000b5bc"
+        ]
+      ],
+      "sites": {
+        "rec": [
+          "0x8075994",
+          "0x80759e4"
+        ],
+        "clr": [
+          "0x807678e"
+        ]
+      },
+      "base": "0x807cd5c"
+    },
+    "holes": {
+      "placed": {
+        "granpage#0": "0x8019760",
+        "latch#0": "0x801a460",
+        "dsprd#0": "0x801a7f8",
+        "arpext#0": "0x8020600",
+        "savedefer#0": "0x802efc8",
+        "fmpage#0": "0x80458d0",
+        "clkci#0": "0x8062530",
+        "errled#0": "0x8062a64",
+        "autorel#0": "0x8063030",
+        "usbmerge#0": "0x80661ec",
+        "velcurve#0": "0x806f8c0",
+        "trigflash#0": "0x806fba0",
+        "dqclear#0": "0x806fec0"
+      },
+      "bytes": 9756,
+      "holes": [
+        [
+          "0x802efc8",
+          "0x802f184",
+          -1
+        ],
+        [
+          "0x80458d0",
+          "0x8045dfc",
+          -1
+        ],
+        [
+          "0x80661ec",
+          "0x80662bc",
+          -1
+        ],
+        [
+          "0x8019760",
+          "0x801a834",
+          29
+        ],
+        [
+          "0x8020600",
+          "0x8020805",
+          29
+        ],
+        [
+          "0x8062530",
+          "0x8062aae",
+          29
+        ],
+        [
+          "0x8016800",
+          "0x8016880",
+          29
+        ],
+        [
+          "0x8063030",
+          "0x806335e",
+          29
+        ],
+        [
+          "0x806f8c0",
+          "0x806fc2d",
+          29
+        ],
+        [
+          "0x806fec0",
+          "0x806ff38",
+          29
+        ]
+      ]
+    },
+    "patrest": {
+      "prev": {
+        "btn": "0x807c00a",
+        "ledtask": "0x807d908",
+        "dup": "0x807d528"
+      },
+      "prev_led": "0x807d908",
+      "labels": {
+        "c_ptnow": "0x807d9b0",
+        "c_ptst": "0x807d9bc",
+        "c_ptbtn": "0x807d9ce",
+        "c_ptdo": "0x807da60",
+        "c_ptled": "0x807db0c"
+      },
+      "base": "0x807d9b0"
+    },
+    "blackbox": {
+      "bb": "0x40024c00",
+      "size": 1024,
+      "fmt": "0x82",
+      "prev_led": "0x807db0c",
+      "sx_cont": "0x807c63c",
+      "vectors": {
+        "3": "0x8066ba4",
+        "4": "0x8066ba6",
+        "5": "0x8066ba8",
+        "6": "0x8066bbc",
+        "15": "0x8066bd0"
+      },
+      "off": {
+        "sig": 0,
+        "st": 4,
+        "fmt": 5,
+        "ns": 6,
+        "ri": 7,
+        "fl": 8,
+        "req": 9,
+        "stall": 12,
+        "view": 16,
+        "ltos": 20,
+        "itos": 24,
+        "lf0": 28,
+        "lf1": 32,
+        "lfn": 36,
+        "lsp": 40,
+        "ltcb": 44,
+        "itcb": 48,
+        "isp": 52,
+        "play": 56,
+        "boots": 60,
+        "now": 64,
+        "ft": 68,
+        "itime": 72,
+        "xtra": 76,
+        "csr": 80,
+        "cfsr": 84,
+        "hfsr": 88,
+        "fadr": 92,
+        "rtcb": 96,
+        "mtcb": 100,
+        "gmain": 104,
+        "gled": 108,
+        "llive": 112,
+        "rpc": 116,
+        "rlr": 120,
+        "fboot": 124,
+        "pc": 128,
+        "mgr1": 192,
+        "mgr2": 224,
+        "ring": 256,
+        "tcb": 384,
+        "stk1": 480,
+        "stk2": 848
+      },
+      "labels": {
+        "c_bbok": "0x807db90",
+        "c_bbval": "0x807dbb0",
+        "c_bbcpy": "0x807dbc8",
+        "c_bbtos": "0x807dbfa",
+        "c_bbsmp": "0x807dc10",
+        "c_bbcom": "0x807dc54",
+        "c_bbfrz": "0x807dc80",
+        "c_bbrst": "0x807dcec",
+        "c_bbcsr": "0x807dd0e",
+        "c_bbtick": "0x807ddd8",
+        "c_bbled": "0x807ded8",
+        "c_bbrec": "0x807dfa4",
+        "c_bbin_pad": "0x807e00e",
+        "c_bbin_btn": "0x807e02a",
+        "c_bbin_knob": "0x807e048",
+        "c_bbpln": "0x807e05e",
+        "c_bbsx": "0x807e074",
+        "c_bbv3": "0x807e1bc",
+        "c_bbv4": "0x807e1de",
+        "c_bbv5": "0x807e200",
+        "c_bbv6": "0x807e222",
+        "c_bbsys": "0x807e244",
+        "c_bbcap": "0x807e266",
+        "c_bbfltc": "0x807e30a",
+        "c_bbsysc": "0x807e358"
+      },
+      "base": "0x807db90"
+    },
+    "mixsolo": {
+      "prev": {
+        "pad": "0x806c42a",
+        "led": "0x807ded8",
+        "load": "0x807d750",
+        "save": "0x807d73a"
+      },
+      "prev_led": "0x807ded8",
+      "ram": "0x2004f2f0",
+      "opts": [
+        "psave",
+        "recall",
+        "scene"
+      ],
+      "labels": {
+        "c_msram": "0x807e40c",
+        "c_msmute": "0x807e41e",
+        "c_msget": "0x807e43a",
+        "c_msset": "0x807e454",
+        "c_msmix": "0x807e47e",
+        "c_msforce": "0x807e49e",
+        "c_mspad": "0x807e4b6",
+        "c_msled": "0x807e55a",
+        "c_msload": "0x807e5f8",
+        "c_msrcl": "0x807e612",
+        "c_msscs": "0x807e630",
+        "c_mssv": "0x807e65e"
+      },
+      "base": "0x807e40c"
+    },
+    "gmview": {
+      "prev": {
+        "btn": "0x807d9ce",
+        "rel": "0x807c038",
+        "pad": "0x807c93e",
+        "padup": "0x807ca80",
+        "led": "0x807e55a"
+      },
+      "labels": {
+        "c_gmst": "0x807e6a8",
+        "c_gmp0": "0x807e6ba",
+        "c_gmlock": "0x807e6c2",
+        "c_gmon": "0x807e6d2",
+        "c_gmrec": "0x807e6f4",
+        "c_gmaddr": "0x807e700",
+        "c_gmsum": "0x807e71e",
+        "c_gmvalid": "0x807e742",
+        "c_gmtog": "0x807e770",
+        "c_gmguard": "0x807e7c4",
+        "c_gmnow": "0x807e7e8",
+        "c_gmbtn": "0x807e7f2",
+        "c_gmrel": "0x807e8c6",
+        "c_gmknob": "0x807e922",
+        "c_gmcall": "0x807e9ba",
+        "c_gmpad": "0x807ea22",
+        "c_gmpadup": "0x807ea78",
+        "c_gmled": "0x807eacc"
+      },
+      "base": "0x807e6a8"
+    },
+    "srloop": {
+      "prev": {
+        "btn": "0x807e7f2",
+        "led": "0x807eacc",
+        "clear": "0x807d4a4"
+      },
+      "prev_led": "0x807eacc",
+      "ram": "0x2004f2e8",
+      "labels": {
+        "c_slram": "0x807ec18",
+        "c_slon": "0x807ec2a",
+        "c_slbtn": "0x807ec44",
+        "c_sltp": "0x807eca2",
+        "c_slfix": "0x807ecba",
+        "c_slpat": "0x807ed06",
+        "c_sldo": "0x807ed12",
+        "c_slled": "0x807ee38"
+      },
+      "base": "0x807ec18"
+    },
+    "ledslim": {
+      "ram": "0x1f60",
+      "chains": {
+        "main": [
+          {
+            "at": "0x807ee38",
+            "kind": "post"
+          },
+          {
+            "at": "0x807eacc",
+            "kind": "post"
+          },
+          {
+            "at": "0x807e55a",
+            "kind": "post"
+          },
+          {
+            "at": "0x807ded8",
+            "kind": "both"
+          },
+          {
+            "at": "0x807db0c",
+            "kind": "post"
+          },
+          {
+            "at": "0x807d908",
+            "kind": "post"
+          },
+          {
+            "at": "0x807cbae",
+            "kind": "post"
+          },
+          {
+            "at": "0x807c23a",
+            "kind": "post"
+          },
+          {
+            "at": "0x807afa2",
+            "kind": "post"
+          },
+          {
+            "at": "0x807a890",
+            "kind": "post"
+          },
+          {
+            "at": "0x8079584",
+            "kind": "post"
+          },
+          {
+            "at": "0x8078b0a",
+            "kind": "post"
+          },
+          {
+            "at": "0x80781fa",
+            "kind": "post"
+          },
+          {
+            "at": "0x8077490",
+            "kind": "post"
+          },
+          {
+            "at": "0x801a74a",
+            "kind": "post"
+          },
+          {
+            "at": "0x8045a9e",
+            "kind": "post"
+          },
+          {
+            "at": "0x807649c",
+            "kind": "post"
+          },
+          {
+            "at": "0x806fab4",
+            "kind": "post"
+          },
+          {
+            "at": "0x802f0b8",
+            "kind": "post"
+          },
+          {
+            "at": "0x806fbce",
+            "kind": "post"
+          },
+          {
+            "at": "0x8074d5e",
+            "kind": "post"
+          },
+          {
+            "at": "0x80747e0",
+            "kind": "post"
+          },
+          {
+            "at": "0x80746b4",
+            "kind": "post"
+          },
+          {
+            "at": "0x8074438",
+            "kind": "post"
+          },
+          {
+            "at": "0x8062a64",
+            "kind": "post"
+          },
+          {
+            "at": "0x80629f4",
+            "kind": "post"
+          },
+          {
+            "at": "0x8073efe",
+            "kind": "post"
+          },
+          {
+            "at": "0x8073dd0",
+            "kind": "post"
+          },
+          {
+            "at": "0x8073942",
+            "kind": "post"
+          },
+          {
+            "at": "0x8073032",
+            "kind": "post"
+          },
+          {
+            "at": "0x8072716",
+            "kind": "post"
+          },
+          {
+            "at": "0x807242c",
+            "kind": "post"
+          },
+          {
+            "at": "0x807215e",
+            "kind": "post"
+          },
+          {
+            "at": "0x80632b6",
+            "kind": "post"
+          },
+          {
+            "at": "0x8071e6a",
+            "kind": "post"
+          },
+          {
+            "at": "0x8020752",
+            "kind": "both"
+          },
+          {
+            "at": "0x8066262",
+            "kind": "post"
+          },
+          {
+            "at": "0x8071b04",
+            "kind": "post"
+          },
+          {
+            "at": "0x8071a30",
+            "kind": "post"
+          },
+          {
+            "at": "0x80715ca",
+            "kind": "post"
+          },
+          {
+            "at": "0x807123c",
+            "kind": "post"
+          },
+          {
+            "at": "0x8019fbe",
+            "kind": "both"
+          },
+          {
+            "at": "0x807069a",
+            "kind": "post"
+          },
+          {
+            "at": "0x806f2b6",
+            "kind": "post"
+          },
+          {
+            "at": "0x806efc0",
+            "kind": "post"
+          },
+          {
+            "at": "0x806ebcc",
+            "kind": "post"
+          },
+          {
+            "at": "0x806ea02",
+            "kind": "post"
+          },
+          {
+            "at": "0x806e71c",
+            "kind": "pre"
+          },
+          {
+            "at": "0x806e63e",
+            "kind": "post"
+          },
+          {
+            "at": "0x806e074",
+            "kind": "post"
+          },
+          {
+            "at": "0x806dd86",
+            "kind": "post"
+          },
+          {
+            "at": "0x806d2e8",
+            "kind": "post"
+          },
+          {
+            "at": "0x806c9f8",
+            "kind": "post"
+          },
+          {
+            "at": "0x806c6da",
+            "kind": "post"
+          },
+          {
+            "at": "0x806c18c",
+            "kind": "post"
+          },
+          {
+            "at": "0x806b9b2",
+            "kind": "post"
+          },
+          {
+            "at": "0x806b252",
+            "kind": "post"
+          },
+          {
+            "at": "0x806ac00",
+            "kind": "post"
+          },
+          {
+            "at": "0x806ab0e",
+            "kind": "post"
+          },
+          {
+            "at": "0x806a7d2",
+            "kind": "post"
+          },
+          {
+            "at": "0x806a68a",
+            "kind": "post"
+          }
+        ],
+        "ps": [
+          {
+            "at": "0x806d40a",
+            "kind": "post"
+          },
+          {
+            "at": "0x806b7ac",
+            "kind": "post"
+          },
+          {
+            "at": "0x806b200",
+            "kind": "post"
+          },
+          {
+            "at": "0x806af78",
+            "kind": "post"
+          }
+        ]
+      },
+      "labels": {
+        "c_lsmain": "0x807eeac",
+        "c_lsps": "0x807f11a"
+      },
+      "base": "0x807eeac"
+    },
+    "bulkflag": {
+      "block": "0x2004efb8",
+      "labels": {
+        "c_bfon": "0x807f294",
+        "c_bfoff": "0x807f2a8"
+      },
+      "base": "0x807f294"
+    },
+    "knobhold": {
+      "prev": {
+        "pad": "0x802f07e",
+        "out": "0x806e732"
+      },
+      "ram": "0x2004f228",
+      "size": 188,
+      "labels": {
+        "kh_tab": "0x807f2bc",
+        "c_khon": "0x807f36c",
+        "c_khca": "0x807f390",
+        "c_khsnap": "0x807f3f4",
+        "c_khcmp": "0x807f412",
+        "c_khswap": "0x807f43e",
+        "c_khrest": "0x807f474",
+        "c_khsp": "0x807f49e",
+        "c_khfree": "0x807f4aa",
+        "c_khknob": "0x807f4de",
+        "c_khout": "0x807f5a2",
+        "c_khpad": "0x807f620",
+        "c_khsw": "0x807f65a"
+      },
+      "base": "0x807f2bc"
+    },
+    "paintguard": {
+      "labels": {
+        "c_pgg": "0x807f6a8",
+        "c_vgp": "0x807f6ea",
+        "c_vg": "0x807f6ee",
+        "c_pgfz": "0x807f716"
+      },
+      "base": "0x807f6a8"
+    },
+    "arptime": {
+      "prev": "0x807ddd8",
+      "labels": {
+        "c_atmain": "0x807f744",
+        "c_atst0": "0x807f7b0",
+        "c_atst": "0x807f7b2",
+        "c_atco0": "0x807f7c0",
+        "c_atco": "0x807f7c2",
+        "c_atint": "0x807f7d0"
+      },
+      "base": "0x807f744"
+    },
+    "arpmute": {
+      "site": "0x805518c",
+      "labels": {
+        "c_ammute": "0x807f804"
+      },
+      "base": "0x807f804"
+    },
+    "extstep": {
+      "site": "0x80665e4",
+      "prev": "0x802063c",
+      "labels": {
+        "c_esin": "0x807f894"
+      },
+      "base": "0x807f894"
+    },
+    "vlim": {
+      "ram": "0x2004f30c",
+      "labels": {
+        "c_vlrd": "0x807f8f8",
+        "c_vlwr": "0x807f904",
+        "c_vlent": "0x807f90a",
+        "c_vlok": "0x807f91e",
+        "c_vlcost": "0x807f944",
+        "c_vltick": "0x807f974",
+        "c_vlunban": "0x807faa6",
+        "c_vlpick": "0x807fabe",
+        "c_vlshed": "0x807fbea",
+        "c_vlpend": "0x807fc5e",
+        "c_vlrelax": "0x807fd44",
+        "c_vlops": "0x807fe00",
+        "c_vlcls": "0x807fe20"
+      },
+      "base": "0x807f8f8"
+    },
+    "outline": {
+      "helpers": 24,
+      "helper_bytes": 242,
+      "sites": 244,
+      "zdrop": 481,
+      "zverified": [
+        "0x80197b0",
+        "0x80197bc",
+        "0x8019854",
+        "0x80198fc",
+        "0x8019c02",
+        "0x8019c38",
+        "0x8029c8c",
+        "0x802efc8",
+        "0x80331c6",
+        "0x8045924",
+        "0x8045b28",
+        "0x8062548",
+        "0x8062566",
+        "0x8063050",
+        "0x80631fc",
+        "0x806a570",
+        "0x806a5dc",
+        "0x806a6d0",
+        "0x806a70e",
+        "0x806a8ec",
+        "0x806ab8c",
+        "0x806afe4",
+        "0x806b066",
+        "0x806b29c",
+        "0x806b308",
+        "0x806b37a",
+        "0x806ba54",
+        "0x806ba6c",
+        "0x806bb60",
+        "0x806c3ee",
+        "0x806c498",
+        "0x806c4a4",
+        "0x806c4b8",
+        "0x806cb68",
+        "0x806d6ca",
+        "0x806da24",
+        "0x806de80",
+        "0x806e35e",
+        "0x806e710",
+        "0x806e958",
+        "0x806e982",
+        "0x806ece2",
+        "0x806ff38",
+        "0x806ff44",
+        "0x806ff68",
+        "0x807006c",
+        "0x80701fe",
+        "0x8070222",
+        "0x8070d5c",
+        "0x8071338",
+        "0x8071348",
+        "0x80716b8",
+        "0x8071c7c",
+        "0x80722ce",
+        "0x8072524",
+        "0x807256e",
+        "0x80727c8",
+        "0x80727ec",
+        "0x80728aa",
+        "0x80728d8",
+        "0x80729a8",
+        "0x8072a58",
+        "0x8072e28",
+        "0x8072e32",
+        "0x80734fc",
+        "0x80735f8",
+        "0x80737a4",
+        "0x8073b12",
+        "0x8073b28",
+        "0x80740d0",
+        "0x807412a",
+        "0x807430e",
+        "0x8074508",
+        "0x8074768",
+        "0x807488c",
+        "0x807489c",
+        "0x80748e4",
+        "0x80750e4",
+        "0x80750f4",
+        "0x8075116",
+        "0x807515e",
+        "0x80751cc",
+        "0x807521e",
+        "0x8075244",
+        "0x80752b4",
+        "0x807532c",
+        "0x807545c",
+        "0x80758bc",
+        "0x80758e4",
+        "0x8075f7c",
+        "0x8077804",
+        "0x807782a",
+        "0x8077e50",
+        "0x8077e6a",
+        "0x80798dc",
+        "0x8079970",
+        "0x8079da2",
+        "0x8079efe",
+        "0x807a538",
+        "0x807b306",
+        "0x807b32c",
+        "0x807c052",
+        "0x807c718",
+        "0x807c740",
+        "0x807ce0a",
+        "0x807ce7c",
+        "0x807cf36",
+        "0x807f412",
+        "0x807fe36",
+        "0x807fe9c"
+      ],
+      "stale": 0,
+      "keys": {
+        "0x803fbec (('mov_reg', (0, 4)), None, None)": 5,
+        "0x803fc58 (('movs_imm', (1, 0)), ('ldrb_imm', (0, 0, 0)), ('cmp_imm', (0, 0)))": 16,
+        "c_cinew (('movs_imm', (1, 0)), ('cmp_imm', (0, 0)), None)": 9,
+        "c_cinew (('movs_imm', (1, 1)), None, None)": 9,
+        "c_cinew (('movs_imm', (1, 0)), None, None)": 14,
+        "0x803fc6c (('movs_imm', (1, 0)), ('ldrb_imm', (0, 0, 0)), ('cmp_imm', (0, 7)))": 3,
+        "0x803fc58 (('movs_imm', (1, 0)), ('ldrb_imm', (1, 0, 0)), None)": 12,
+        "0x803fc6c (('movs_imm', (1, 0)), ('ldrb_imm', (0, 0, 0)), ('cmp_imm', (0, 0)))": 3,
+        "0x803fc58 (('movs_imm', (1, 0)), ('ldrb_imm', (0, 0, 0)), None)": 21,
+        "0x803fc58 (('movs_imm', (1, 1)), ('ldrb_imm', (0, 0, 0)), None)": 6,
+        "0x803fc58 (('movs_imm', (1, 1)), ('ldrb_imm', (0, 0, 0)), ('cmp_imm', (0, 0)))": 3,
+        "0x803fc58 (('movs_imm', (1, 1)), None, None)": 6,
+        "0x803fc58 (('movs_imm', (1, 0)), None, None)": 17,
+        "0x803fc58 (('movs_imm', (1, 2)), ('ldr_imm', (0, 0, 0)), None)": 8,
+        "c_cinew (('movs_imm', (1, 0)), ('cmp_imm', (0, 9)), None)": 5,
+        "0x803fc6c (('movs_imm', (1, 0)), ('ldrb_imm', (0, 0, 0)), None)": 9,
+        "0x805800e (None, ('cmp_imm', (0, 8)), None)": 6,
+        "c_spview (None, ('cmp_imm', (0, 8)), None)": 24,
+        "c_gpw (('movs_imm', (2, 0)), None, None)": 12,
+        "c_gpmopen (None, ('cmp_imm', (0, 8)), None)": 20,
+        "0x803fc58 (('movs_imm', (1, 3)), None, None)": 8,
+        "0x803fc58 (('movs_imm', (1, 0)), ('ldr_imm', (0, 0, 0)), None)": 5,
+        "c_syslot (('mov_reg', (0, 4)), ('cmp_imm', (0, 4)), None)": 14,
+        "c_syslot (('mov_reg', (0, 4)), None, None)": 9
+      },
+      "base": "0x807fe30"
+    }
+  }
+}

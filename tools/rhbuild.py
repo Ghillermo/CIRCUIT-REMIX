@@ -36,6 +36,7 @@ OPT = {}                     # (RH62 on) switches for modules deep in the builde
 
 FORCE: dict = {}
 PLACE: dict = {}             # (RH97) "key#n" (the n-th add of key) -> the address of a hole the module goes in (tools/holes.py's plan)
+PLACE_LEN: dict = {}         # (RH105) "key#n" -> the room it was given there (thumb.OUT_OURS: its blocks are our code)
 
 
 class _At(bytearray):
@@ -82,8 +83,39 @@ def disasm(data: bytes, addr: int):
     return [f"{i.mnemonic} {i.op_str}".strip() for i in MD.disasm(data, addr)]
 
 
+_SOURCES = None
+
+
+def branch_sources(stock: bytes) -> dict:
+    """(2026-11-24) Every direct branch / call target of the stock image -> the addresses that branch there: capstone with skipdata, so the
+    sweep goes on past the data (branch_targets' plain sweep stops at the vector table's data, 80 instructions in: the check of patch() and
+    hook() never saw a target before this).  Data decoded as code adds false targets; a patch over a real one that is safe says so in
+    its allow."""
+    global _SOURCES
+    if _SOURCES is None:
+        md = capstone.Cs(capstone.CS_ARCH_ARM, capstone.CS_MODE_THUMB)
+        md.skipdata = True
+        t: dict = {}
+        for i in md.disasm(stock, BASE):
+            if i.id and i.mnemonic.startswith(("b", "cb")) and i.mnemonic not in ("bic", "bics", "bfi", "bfc", "bkpt"):
+                m = re.match(r"(?:\w+, )?#0x([0-9a-f]+)$", i.op_str)
+                if m:
+                    t.setdefault(int(m.group(1), 16), []).append(i.address)
+        _SOURCES = t
+    return _SOURCES
+
+
+def check_inside(stock: bytes, addr: int, n: int, allow=(), what="patch"):
+    """No direct branch of the stock lands inside the n bytes replaced at addr (but on its first byte), except at an address in allow."""
+    src = branch_sources(stock)
+    for x in range(addr + 1, addr + n):
+        if x in src and x not in allow:
+            raise SystemExit(f"{what} {addr:#x}: {', '.join(hex(v) for v in src[x])} branch into {x:#x}")
+
+
 def branch_targets(stock: bytes):
-    """Every direct branch target of the stock image."""
+    """The direct branch targets that capstone's plain sweep finds: it stops at the vector table's data (80 instructions), so this set is
+    empty.  Kept only for deadprobe (RD51), whose plan it decided; patch() and hook() use branch_sources()."""
     global _TARGETS
     if _TARGETS is None:
         t = set()
@@ -122,17 +154,15 @@ def bw_target(img, addr: int) -> int:
     return addr + 4 + off
 
 
-def patch(img, addr: int, expect: str, new: bytes):
+def patch(img, addr: int, expect: str, new: bytes, allow=()):
     """For a module: replace len(new) bytes at addr, which must disassemble (as they are now in img, so a chain of hooks
-    sees the previous module's edit) to `expect`; no direct branch of the stock may land inside them."""
+    sees the previous module's edit) to `expect`; no direct branch of the stock may land inside them (allow: the targets inside that are
+    known to be safe, each with its reason where it is passed)."""
     off = addr - BASE
     got = "|".join(disasm(bytes(img[off:off + len(new)]), addr))
     if got != expect:
         raise SystemExit(f"patch {addr:#x}: found '{got}', expected '{expect}'")
-    stock = load_stock()
-    for x in range(addr + 1, addr + len(new)):
-        if x in branch_targets(stock):
-            raise SystemExit(f"patch {addr:#x}: something branches into {x:#x}")
+    check_inside(load_stock(), addr, len(new), allow)
     img[off:off + len(new)] = new
 
 
@@ -160,6 +190,13 @@ class Build:
         self.placed = []                       # (RH97) (lo, hi) of our code in a hole
         self.sizes = {}                        # "key#n" -> the bytes a module added (holes.plan)
         self.order = []                        # "key#n" in the order they were added
+        self._zone = None                      # (RH105) the place of the module being added, when in a hole
+        import thumb
+        if OPT.get("outline"):                 # (RH105) shared helpers and dropped compares at our call sites (tools/outline.py)
+            import outline
+            outline.start(self)
+        else:
+            thumb.OUTLINE, thumb.OUT_OURS = None, None
         if OPT.get("noes"):                    # (RH97) Easy Start off, its code free
             import noes
             noes.free(self)
@@ -173,16 +210,15 @@ class Build:
         end = BASE + len(self.img)
         return (end + align - 1) & ~(align - 1)
 
-    def hook(self, addr: int, expect: str, new: bytes):
-        """Replace len(new) stock bytes at addr, which must disassemble to `expect` ('|' between instructions)."""
+    def hook(self, addr: int, expect: str, new: bytes, allow=()):
+        """Replace len(new) stock bytes at addr, which must disassemble to `expect` ('|' between instructions); no direct branch of the
+        stock may land inside them (allow: as patch())."""
         off = addr - BASE
         old = self.stock[off:off + len(new)]
         got = "|".join(disasm(old, addr))
         if got != expect:
             raise SystemExit(f"hook {addr:#x}: stock is '{got}', expected '{expect}'")
-        for x in range(addr + 1, addr + len(new)):
-            if x in branch_targets(self.stock):
-                raise SystemExit(f"hook {addr:#x}: something branches into {x:#x}")
+        check_inside(self.stock, addr, len(new), allow, "hook")
         self.img[off:off + len(new)] = new
         self.patched.append((off, len(new)))
 
@@ -196,7 +232,11 @@ class Build:
             at = PLACE[tag]
             whole = bytes(self.img)
             px = _At(self.img, at - BASE)
-            module.install(px, self.report, at, **kw)
+            self._zone = (at, at + PLACE_LEN.get(tag, 0))
+            try:
+                module.install(px, self.report, at, **kw)
+            finally:
+                self._zone = None
             end = BASE + px._end
             assert bytearray.__len__(px) == len(self.img), f"{key}: the image grew"
             assert whole[at - BASE:end - BASE] == bytes([0xFF]) * (end - at), f"{key}: its place {at:#x}-{end:#x} was not free"
@@ -205,7 +245,7 @@ class Build:
             self.sizes[tag] = end - at
             base = at
         else:
-            base = self.next_base()
+            base = self.next_base(4 if OPT.get("cave4") else 16)   # (RH127) cave4: modules word-aligned in the cave
             module.install(self.img, self.report, base, **kw)
             self.sizes[tag] = BASE + len(self.img) - base
         for i, (a, b) in enumerate(zip(before, self.img[:len(self.stock)])):

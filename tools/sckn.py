@@ -32,7 +32,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from thumb import (Asm, adds_imm8, adds_reg, b, b_cond, b_w, bl, cmp_imm, cmp_reg, eors_reg, h, ldr_imm, ldrb_imm, ldrb_reg, lsls_imm,  # noqa: E402
-                   lsls_reg, lsrs_reg, mov_reg, movs_imm, movt, movw, orrs_reg, pop_list, push_list, raw, strb_imm, strb_reg, strh_imm,
+                   lsls_reg, lsrs_imm, lsrs_reg, mov_reg, movs_imm, movt, movw, orrs_reg, pop_list, push_list, raw, strb_imm, strb_reg, strh_imm,
                    subs_imm8, bics_reg, ldrb_w, strb_w, strh_w_imm)
 import countin as CI  # noqa: E402
 import patchain as PC  # noqa: E402
@@ -58,6 +58,7 @@ B_SUM, B_BITS, B_VAL, B_COMP, B_CVAL = 2, 3, 4, 36, 37
 SUM_XOR = 0x5A
 INV = dict(eq="ne", ne="eq", lo="hs", hs="lo", hi="ls", ls="hi", ge="lt", lt="ge", gt="le", le="gt", mi="pl", pl="mi")
 assert BLK_LEN == 40
+CURVE = False                                   # RH122 (OPT ledcurve): K1-K4's brightness v x v / 128 (CIRCUIT-HACKS' sckn use_curve, RC4.07)
 BRIGHT = False                                  # RH22 (install(bright=True)): the knobs' values as brightness through kbright's overlay
 
 
@@ -459,6 +460,8 @@ def arm_code(base, L, prev):
             E(adds_reg, 0, 0, 4)
             E(movs_imm, 1, IDX_SC0 + k)
             E(bl, "c_skget")
+            if CURVE:                                                     # (RH122, OPT ledcurve; Hacks' use_curve) v x v / 128: the presets apart
+                E(raw, h(0x4340)); E(lsrs_imm, 0, 0, 7)                   # muls r0, r0
             E(strb_imm, 0, 7, 1 + k)
             imm32(0, COL_TRACK0)
             E(adds_reg, 0, 0, 4)
@@ -483,8 +486,9 @@ def install(img, report, base_addr, bright=False):
     u = lambda a_: struct.unpack_from("<I", img, a_ - BASE)[0]
     lab = lambda sec, n: int(report[sec]["labels"][n], 16)
     L = dict(c_rst=lab("rhstate", "c_rst"), c_rrt=lab("rhrec", "c_rrt"), c_ciok=lab("countin", "c_ciok"))
-    global BRIGHT
+    global BRIGHT, CURVE
     BRIGHT = bright
+    CURVE = bool(rhbuild.OPT.get("ledcurve"))
     prev = dict(pad=u(SLOT_PAD) & ~1, knob=u(SLOT_KNOB) & ~1, load=rhbuild.bw_target(img, LOAD_TAIL),
                 ledtask=rhbuild.bl_target(img, LED_CALLS[0]))
     assert all(rhbuild.bl_target(img, c) == prev["ledtask"] for c in LED_CALLS)

@@ -65,6 +65,8 @@ ROWFIX = False                                               # RH30 (install(row
                                                              # they are not being displayed»; the mutate row, which it does not touch, showed)
 
 
+RT_CONT, RT_SELTRK, RT_MODE, RT_PROB = 0x20048B9C, 0x0805800E, 0x264, 6   # (RH116, OPT rectrack) the track views' container, its selected track
+                                                             # (0x0805800E(container)), its mode byte, the probability view's mode
 RECDYN = False                                               # RH31 (install(recdyn=True)): with Record on, a step played with dynamics gets them written
                                                              # in (its velocity byte, its hit moved to the later micro step, in the pattern and in both
                                                              # copies of ST1) and its dynamics cleared (the user, 2026-10-21: «with Record on, write each
@@ -582,6 +584,27 @@ def arm_code(base, L, prev, v2=False):
         E(subs_reg, 0, 4, 0)
         imm32(1, DP_SZ)
         E(raw, udiv(5, 0, 1))                                             # r5 = the track
+        import rhbuild
+        if rhbuild.OPT.get("rectrack"):                                   # (RH116) CIRCUIT-HACKS' stepmod.use_rectrack, with no lag: only the track
+            E(bl, "c_dqui")                                               # whose probability view is on the screen in mode 2 (the dynamics row)
+            E(cmp_imm, 0, 0)
+            E(b_cond, "rc_x", "eq")
+            E(ldrb_imm, 1, 0, 0)
+            E(lsrs_imm, 2, 1, 4)
+            E(b_cond, "rc_x", "eq")                                       # the probability view's LED getter has not run in the last LED passes
+            E(lsls_imm, 1, 1, 31)
+            E(b_cond, "rc_x", "eq")                                       # mode 1 (the frequency row)
+            imm32(0, CTRL)
+            E(ldr_imm, 1, 0, 0x7C)
+            imm32(0, RT_CONT)
+            E(cmp_reg, 0, 1)
+            E(b_cond, "rc_x", "ne")                                       # another view on the screen (Mixer, Setup ...)
+            E(ldrb_w, 1, 0, RT_MODE)
+            E(cmp_imm, 1, RT_PROB)
+            E(b_cond, "rc_x", "ne")                                       # the container in another mode (a track button changed the view)
+            E(bl, RT_SELTRK)
+            E(cmp_reg, 0, 5)
+            E(b_cond, "rc_x", "ne")                                       # another track's player
         E(mov_reg, 0, 5)                                                  # the stores first: c_pmfind compares them with the pattern
         E(bl, L["c_pmfind"])
         E(mov_reg, 1, 8)

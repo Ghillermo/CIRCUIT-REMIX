@@ -33,7 +33,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from thumb import (Asm, adds_imm8, adds_reg, ands_reg, b, b_cond, b_w, bics_reg, bl, cmp_imm, cmp_reg, eors_reg, h, ldr_imm, ldr_sp,  # noqa: E402
                    ldrb_imm, ldrb_reg, ldrb_w, lsls_imm, lsrs_imm, mov_reg, movs_imm, movt, movw, muls, orrs_reg, pop_list, push_list, raw,
-                   str_imm, str_sp, strb_imm, strb_reg, strh_reg, sub_sp_imm, add_sp_imm, subs_imm8, subs_reg, tst_reg, lsls_reg)
+                   str_imm, str_sp, strb_imm, strb_reg, strh_imm, strh_reg, sub_sp_imm, add_sp_imm, subs_imm8, subs_reg, tst_reg, lsls_reg)
 import countin as CI  # noqa: E402
 import drumpat as DQ  # noqa: E402
 import playmode as PM  # noqa: E402
@@ -75,6 +75,7 @@ NV_IDX, O_NMAP, O_NSTEP = 0x0805DFEA, 0x4C, 0x78        # (view, pad) -> the key
 S_LAST = 29                                              # (NOTES) the note last played
 F_NOTES = 2                                              # (NOTES) S_FL bit 1: the held values are notes (the Note view), not samples
 BPM0 = False                                             # RH29 (install(bpm0=True)): the stopped arpeggio's step from p0 of the tempo store
+TM_O = rhstate.OFF["arptime"][0]                         # (RH109, OPT arptime) [0..1] a hit's time (ms, 16 bits), [2] pending
 SINGLE = False                                           # RH22 (install(single=True)): one held sample / note arpeggiates too (the user, 2026-10-19:
 F_FRESH = 4                                              #   «one note only doesn't trigger it»); S_FL bit 2: the stock just played the first hit
 INV = dict(eq="ne", ne="eq", lo="hs", hs="lo", hi="ls", ls="hi", ge="lt", lt="ge", gt="le", le="gt", mi="pl", pl="mi")
@@ -228,6 +229,8 @@ def arm_code(base, L, prev):
     a.label("c_daini")
     E(push_list, [4], lr=True)
     E(mov_reg, 4, 0)
+    if rhbuild.OPT.get("arptime", False):
+        E(bl, "c_datclr")
     E(bl, L["c_rst"])
     E(cmp_imm, 0, 0)
     E(b_cond, "di_x", "eq")
@@ -361,6 +364,16 @@ def arm_code(base, L, prev):
     E(bl, "c_daoff")
     E(mov_reg, 0, 4)
     E(bl, "c_dati")
+    if rhbuild.OPT.get("arptime", False):                                 # (RH109) a hit from the main loop (arptime's byte + 3): + 1 tick
+        E(mov_reg, 7, 0)
+        E(bl, L["c_rst"])
+        E(cmp_imm, 0, 0)
+        E(b_cond, "dh_g", "eq")
+        E(adds_imm8, 0, TM_O)
+        E(ldrb_imm, 0, 0, 3)
+        E(adds_reg, 7, 7, 0)
+        a.label("dh_g")
+        E(mov_reg, 0, 7)
     E(mov_reg, 3, 0)                                                      # the gate = an arpeggio step
     E(movs_imm, 0, 0)
     E(str_sp, 0, 0)                                                       # [sp] = no tie
@@ -500,6 +513,8 @@ def arm_code(base, L, prev):
         a.label("c_da1st")
         E(push_list, [4], lr=True)
         E(mov_reg, 4, 0)
+        if rhbuild.OPT.get("arptime", False):
+            E(bl, "c_datclr")
         E(ldrb_imm, 0, 4, S_FL)
         E(movs_imm, 1, 1 | F_FRESH)
         E(orrs_reg, 0, 1)
@@ -516,6 +531,22 @@ def arm_code(base, L, prev):
         E(adds_reg, 0, 0, 1)
         E(str_imm, 0, 4, S_NEXT)
         E(pop_list, [4], pc=True)
+
+    if rhbuild.OPT.get("arptime", False):
+        # ---- c_datclr(): no hit pending (rhstate "arptime" + 2); r0-r3 kept
+        a.label("c_datclr")
+        E(push_list, [0, 1, 2, 3], lr=True)
+        E(bl, L["c_rst"])
+        E(cmp_imm, 0, 0)
+        E(b_cond, "tc_x", "eq")
+        E(adds_imm8, 0, TM_O)
+        E(movs_imm, 1, 0)
+        E(strb_imm, 1, 0, 2)
+        a.label("tc_x")
+        E(pop_list, [0, 1, 2, 3], pc=True)
+        # ---- c_datint(r0 = track) -> the interval in ms: a stub (b.w c_daint) that tools/arptime.py points at its c_atint
+        a.label("c_datint")
+        E(b_w, "c_daint")
 
     # ---- c_dafire(r0 = the state): the next sample of the order on the track
     a.label("c_dafire")
@@ -578,6 +609,8 @@ def arm_code(base, L, prev):
     a.label("c_daend")
     E(push_list, [4, 5], lr=True)
     E(mov_reg, 4, 0)
+    if rhbuild.OPT.get("arptime", False):
+        E(bl, "c_datclr")
     E(ldrb_imm, 0, 4, S_FL)
     E(lsls_imm, 0, 0, 31)
     E(b_cond, "en_z", "pl")
@@ -910,6 +943,7 @@ def arm_code(base, L, prev):
     a.label("c_daplay")
     E(push_list, [0, 1, 2, 3, 4, 5, 6, 7], lr=True)
     E(bl, prev["play"])
+    a.label("dp_arp")                                                      # (no bytes) c_daarp enters here
     E(bl, "c_dast")
     E(cmp_imm, 0, 0)
     bc("dp_x", "eq")
@@ -923,6 +957,19 @@ def arm_code(base, L, prev):
     E(ldr_sp, 1, 0)
     E(cmp_reg, 0, 1)
     bc("dp_x", "ne")
+    TM = rhbuild.OPT.get("arptime", False)                                # (RH109) a hit between two micro steps at its own ms (tools/arptime.py)
+    if TM:
+        assert SINGLE, "arptime needs c_daint"
+        E(bl, L["c_rst"])                                                 # one still pending (the main loop was late): now
+        E(adds_imm8, 0, TM_O)
+        E(ldrb_imm, 1, 0, 2)
+        E(cmp_imm, 1, 0)
+        E(b_cond, "dp_np", "eq")
+        E(movs_imm, 1, 0)
+        E(strb_imm, 1, 0, 2)
+        E(mov_reg, 0, 4)
+        E(bl, "c_dafire")
+        a.label("dp_np")
     # due when ((6 step + micro) x tps) mod (6 x the arpeggio's ticks) = 0
     E(mov_reg, 0, 5)
     E(bl, "c_datps")
@@ -947,7 +994,57 @@ def arm_code(base, L, prev):
     E(raw, udiv(2, 0, 1))
     E(raw, mls_(0, 2, 1, 0))
     E(cmp_imm, 0, 0)
-    bc("dp_x", "ne")
+    if TM:                                                                # r0 = the position mod the interval I (r1), in sixths of a tick
+        E(push_list, [0])
+        E(subs_reg, 2, 1, 0)                                              # r2 = what is left to the next hit (a hit now: a whole interval)
+        E(cmp_reg, 2, 6)                                                  # ... inside this micro step (tps sixths long)?
+        E(b_cond, "dp_ns", "hs")
+        E(movs_imm, 7, 6)                                                 # only the track rates whose micro steps are evenly spaced (tps 6,
+        E(raw, udiv(3, 6, 7))                                             #   12, 24): the stock calls the others' micro steps on whole
+        E(raw, mls_(3, 3, 7, 6))                                          #   ticks, unevenly (its table 0x0806651C): as before there
+        E(cmp_imm, 3, 0)
+        E(b_cond, "dp_ns", "ne")
+        E(mov_reg, 7, 2)
+        E(mov_reg, 6, 1)
+        E(mov_reg, 0, 5)
+        E(bl, "c_datint")                                                 # the interval in ms (arptime: at the clock's tempo)
+        E(mov_reg, 1, 0)                                                  # r1 = the interval (ms)
+        E(muls, 0, 7)
+        E(raw, udiv(0, 0, 6))
+        imm32(2, HAL_TICK)
+        E(ldr_imm, 2, 2, 0)
+        E(adds_reg, 7, 0, 2)                                              # r7 = its time
+        E(ldr_sp, 0, 0)                                                   # a grid hit now (the pushed position mod I = 0): this one is a whole
+        E(cmp_imm, 0, 0)                                                  #   interval after it, and F_FRESH is the grid guard's (below)
+        E(b_cond, "dp_sc", "eq")
+        E(ldrb_imm, 0, 4, S_FL)                                           # just after a single press: not within half an interval of the
+        E(movs_imm, 2, F_FRESH)                                           #   stock's own hit (the grid path's rule)
+        E(tst_reg, 0, 2)
+        E(b_cond, "dp_sc", "eq")
+        E(bics_reg, 0, 2)
+        E(strb_imm, 0, 4, S_FL)
+        E(push_list, [1])                                                 # the interval at the clock's tempo (the threshold)
+        E(mov_reg, 0, 5)
+        E(bl, "c_daint")                                                  # the interval S_NEXT was made with (c_da1st: the project's tempo)
+        E(ldr_imm, 1, 4, S_NEXT)
+        E(subs_reg, 1, 7, 1)
+        E(adds_reg, 0, 1, 0)                                              # ms from the press (the stock's hit) to this one
+        E(pop_list, [1])
+        E(lsrs_imm, 1, 1, 1)
+        E(cmp_reg, 0, 1)
+        E(b_cond, "dp_ns", "lo")
+        a.label("dp_sc")
+        E(bl, L["c_rst"])
+        E(adds_imm8, 0, TM_O)
+        E(strh_imm, 7, 0, 0)
+        E(movs_imm, 1, 1)
+        E(strb_imm, 1, 0, 2)
+        a.label("dp_ns")
+        E(pop_list, [0])
+        E(cmp_imm, 0, 0)
+        bc("dp_x", "ne")
+    else:
+        bc("dp_x", "ne")
     if AM:
         a.label("dp_h")
     if SINGLE:                                                            # the first grid point after a single press: not within half a step of its hit
@@ -1188,6 +1285,11 @@ def arm_code(base, L, prev):
         emit_notes(a, E, L, prev, imm32, bc)
     if AM:
         arpmods.emit(a, E, L, imm32, bc, t_am, S_N, S_K, S_FG, S_FP, S_TRK, M_DOWN, M_PP, M_FRAC, udiv)
+    if rhbuild.OPT.get("arpmute"):
+        # ---- c_daarp (player, pattern, step, micro step): c_daplay without its chain (tools/arpmute.py: the micro steps of a muted track)
+        a.label("c_daarp")
+        E(push_list, [0, 1, 2, 3, 4, 5, 6, 7], lr=True)
+        E(b_w, "dp_arp")
     return a.assemble()
 
 

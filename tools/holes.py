@@ -40,17 +40,25 @@ def holes_of(b):
 
 def plan(b):
     """-> {"key#n": address} for the second build"""
+    import rhbuild
     room = [[lo, hi, after] for lo, hi, after in holes_of(b)]
     mods = sorted(((b.sizes[t], i, t) for i, t in enumerate(b.order) if t.split("#")[0] not in KEEP and b.sizes.get(t, 0) > 0),
                   reverse=True)
     out = {}
+    pin = -1                                                              # (RH105, OPT outline) core 0's places in the cave are where pass 1
+    if rhbuild.OPT.get("outline"):                                        # had them only while nothing before core 0 moves out of the cave
+        pin = max([r[2] for r in room if r[0] >= b.cave_start] + [-1])
+    tight = rhbuild.OPT.get("holes2")                                      # (RH121) 4 B of slack, word-aligned: the build asserts an overrun
     for size, i, t in mods:
-        need = (size + SLACK + 15) & ~15
+        if i <= pin:
+            continue
+        need = ((size + 4 + 3) & ~3) if tight else (size + SLACK + 15) & ~15
         fit = [r for r in room if r[1] - r[0] >= need and i > r[2]]
         if not fit:
             continue
         r = min(fit, key=lambda r: r[1] - r[0])
         out[t] = r[0]
+        rhbuild.PLACE_LEN[t] = need                                       # (RH105) for thumb.OUT_OURS
         r[0] += need
     return out
 

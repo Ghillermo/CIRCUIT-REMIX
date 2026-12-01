@@ -128,9 +128,20 @@ def ram():
     return KH
 
 
+def cells():
+    """the cells of this build: (RH112, OPT gmview) the macro view's on byte too (a turn held across opening / closing it stays on its target)"""
+    import rhbuild
+    c = list(CELLS)
+    if rhbuild.OPT.get("gmview"):
+        import gmview as GV
+        c.append(("gmview", ABS, rhstate.ST + rhstate.OFF["gmview"][0] + GV.O_ON, 0))
+    assert O_SAVE + 4 + len(c) + NSTORE <= O_SNAP and 4 + len(c) <= SNAP_LEN
+    return c
+
+
 def table():
     out, x = b"", 0
-    for name, kind, addr, extra in CELLS:
+    for name, kind, addr, extra in cells():
         if kind in (STORE, PSTORE):
             extra, x = x, x + 1                               # the store's second-bank save index
         out += struct.pack("<IBBH", addr, kind, extra, 0)
@@ -143,6 +154,7 @@ def model_on(p4):
 
 
 def arm_code(base, L, prev):
+    NC = len(cells())                                         # (RH112: + gmview's on byte)
     a = Asm(base)
     E = a.emit
     zc = [0]

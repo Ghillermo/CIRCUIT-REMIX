@@ -61,6 +61,41 @@ def _rtdc():
     return rtdc
 
 
+FOLD_K = 3000.0                                         # (RH117, OPT foldlim) Hz: the fold's drive at most 1 + FOLD_K / f (CIRCUIT-HACKS' use_foldlim)
+G_ONE = 0x080000                                        # the waveshaper's gain x 1 (spall.G_ONE)
+FOLD_C = round(G_ONE * 2 * FOLD_K / 48000.0)            # G_ONE x FOLD_K / f = FOLD_C / inc (inc = 2 f / FS, synth0's INCT): $010000
+
+
+def _foldlim():
+    import rhbuild
+    return bool(rhbuild.OPT.get("foldlim"))
+
+
+def fcap_items(yr, done):
+    """(RH117, OPT foldlim) in ws3 before its loop (r1 = the block, x0 = the fold's gain word): x0 = min(x0, G_ONE + FOLD_C / inc),
+    inc = INCT[S_PIT >> 16] in X (synth0 OPT xtab); S_PIT = a synth's pitch from C4 (SPIT: the note, glide, the stock's pitch knob, the
+    octave, Stock+'s pitch envelope / LFO), a granular slot's transposition (TICK); FOLD_C >= inc (low notes): as it is. S_PIT >> 16 is
+    -128..127: X:$4FD4-$50D3 (below INCT the boot clear's zeros: no cap; above it ENVT: a cap only above C9)"""
+    import synth0 as SY
+    assert SY.xtab(), "foldlim reads synth0's INCT in X (OPT xtab)"
+    assert FOLD_C == 0x010000, "the short immediate below"
+    return [f"move {yr(S_PIT)},a", "asr #16,a,a", f"add #>${(SY.XB - SY.K_LO) & 0xFFFFFF:x},a", "move a1,r3",
+            "move #$1,a", "move x:(r3),y1", "cmp y1,a", ("jcc", "ge", done),
+            "andi #$fe,ccr", "rep #$18", "div y1,a", "move a0,a", f"add #>${G_ONE:x},a", "cmp x0,a", "tgt x0,a", "move a,x0", ("label", done)]
+
+
+def fold_cap(pit, gw):
+    """(RH117) the model of fcap_items: the gain word the fold uses at S_PIT = pit"""
+    import synth0 as SY
+    tb = SY.tables()
+    xt = tb["INCT"] + tb["ENVT"]
+    i = (s24(pit) >> 16) - SY.K_LO
+    inc = s24(xt[i]) if 0 <= i < len(xt) else 0
+    if FOLD_C >= inc:
+        return gw
+    return min(((FOLD_C << 23) // inc) + G_ONE, s24(gw)) & 0xFFFFFF
+
+
 def _sds_to(labels):
     """(RH101, OPT osc1x) the SDS entry's target: tools/osc1x.py's SUBN (which ends jmp e_sds), else e_sds"""
     import rhbuild
@@ -307,7 +342,8 @@ def items(tab_at, gr, part="a", spx=None):
     }
     e(("label", "wshape"), f"move {yr(C_WG)},x0", f"move {yr(C_WM)},y1", f"move {yr(C_WT)},a")
     for t in (1, 2, 3, 4):
-        e(("label", f"ws{t}"), f"cmp #>${t:x},a", ("jcc", "ne", f"ws{t + 1}"), f"do #$20,${{w{t}_l:x}}", *bodies[t], ("label", f"w{t}_l"),
+        fc = fcap_items(yr, "w3_go") if t == 3 and _foldlim() else []
+        e(("label", f"ws{t}"), f"cmp #>${t:x},a", ("jcc", "ne", f"ws{t + 1}"), *fc, f"do #$20,${{w{t}_l:x}}", *bodies[t], ("label", f"w{t}_l"),
           "rts")
     e(("label", "ws5"), "rts")
     return L
@@ -339,7 +375,15 @@ def code(gr):
         tab_at[k] = at
         at += len(tb[k])
         tw += tb[k]
-    wb, lb = C0.asm_at(short_items(items(tab_at, gr, "b")), at)
+    if _foldlim():
+        # (RH117) room for fcap: part b's conditional jumps one word where they reach, wshape's first two compares short (1 word)
+        its = [it.replace("cmp #>$1,a", "cmp #$1,a").replace("cmp #>$2,a", "cmp #$2,a") if isinstance(it, str) else it
+               for it in short_items(items(tab_at, gr, "b"))]
+        wb, lb = C0.asm_at(C0.shorten(its, at), at)
+        import va0
+        assert at + len(wb) <= va0.CTL_AT, f"sp0's part b ends at {at + len(wb):#x} (va0's va_ctl at {va0.CTL_AT:#x})"
+    else:
+        wb, lb = C0.asm_at(short_items(items(tab_at, gr, "b")), at)
     assert at + len(wb) <= TAB_END, f"sp0's part b ends at {at + len(wb):#x}"
     w, labels = C0.asm_at(short_items(items(tab_at, gr, "a", spx=lb["e_spx"])), AT)
     assert AT + len(w) <= END, f"sp0 ends at {AT + len(w):#x}"
@@ -570,6 +614,7 @@ class Model:
     def wshape(self, t, buf):
         c = self.ctl[t]
         typ, x0, y1 = c[C_WT], c[C_WG], c[C_WM]
+        fx0 = fold_cap(self.S(t)["pit"], x0) if typ == 3 and _foldlim() else x0     # (RH117, OPT foldlim)
         out = []
         for x in buf:
             if typ == 1:
@@ -580,7 +625,7 @@ class Model:
             elif typ == 2:
                 out.append(_sat(_mpy(x, x0) << 4))
             elif typ == 3:
-                a = (_mpy(x, x0) << 3) + (0x400000 << 24)
+                a = (_mpy(x, fx0) << 3) + (0x400000 << 24)
                 y0 = _a1(a)
                 out.append(_sat((abs(y0) << 25) - (ONE << 24)))
             elif typ == 4:

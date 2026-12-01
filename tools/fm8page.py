@@ -142,6 +142,8 @@ def arm_code(base, L, prev):
     import rhbuild
     DEMOS = rhbuild.OPT.get("demos")                                      # (RH83: rpatch's demo patches)
     MAP = fmmap_on()                                                      # (RH100) the algorithm map, the custom algorithm
+    P8 = bool(rhbuild.OPT.get("p8alg"))                                   # (RH111) pad 8 held = the algorithms, Shift + pad 8 = the instruments
+    assert MAP or not P8
     a = Asm(base)
     E = a.emit
     zc = [0]
@@ -1451,6 +1453,9 @@ def arm_code(base, L, prev):
         E(bl, "c_f8shut")
         E(b, "fp_sw")
         a.label("fp_r1")
+    if P8:
+        E(cmp_imm, 6, 0)
+        E(b_cond, "fp_sw", "ne")
     E(cmp_imm, 5, PAD_ALG)
     E(b_cond, "fp_n7", "ne")
     E(bl, L["c_spheld"])
@@ -1467,6 +1472,8 @@ def arm_code(base, L, prev):
         E(bl, "c_mm7press")
         E(b, "fp_sw")
         a.label("fp_7l")
+        if P8:
+            E(b, "fp_sw")
     E(movs_imm, 0, 7)
     E(strb_imm, 0, 7, O_HOLD)
     E(movs_imm, 0, 0)
@@ -1478,6 +1485,29 @@ def arm_code(base, L, prev):
     a.label("fp_n7")
     E(cmp_imm, 5, PAD_INST)
     E(b_cond, "fp_n8", "ne")
+    if P8:
+        import fmmap as MM
+        E(bl, "c_mmst")                                                   # pad 7 still down from before the list: its gesture a hold now
+        E(cmp_imm, 0, 0)                                                  #   (its release under the list: no pin change)
+        E(b_cond, "fp_8t", "eq")
+        E(ldrb_imm, 1, 0, MM.O_PR)
+        E(lsls_imm, 1, 1, 31)
+        E(b_cond, "fp_8t", "pl")
+        imm32(1, CI.HAL_TICK)
+        E(ldr_imm, 1, 1, 0)
+        E(movw, 2, MM.HOLD_MS)
+        E(subs_reg, 1, 1, 2)
+        E(str_imm, 1, 0, MM.O_TIME)
+        a.label("fp_8t")
+        E(bl, L["c_spshift"])
+        E(cmp_imm, 0, 0)
+        E(b_cond, "fp_8i", "ne")
+        E(movs_imm, 0, 7)                                                 # pad 8 held: the 56 algorithms (as Shift + pad 7 was)
+        E(strb_imm, 0, 7, O_HOLD)
+        E(movs_imm, 0, 0)
+        E(strb_imm, 0, 7, O_PICK)
+        E(b, "fp_sw")
+        a.label("fp_8i")                                                  # Shift + pad 8 held: the 24 instruments
     E(movs_imm, 0, 8)
     E(strb_imm, 0, 7, O_HOLD)
     E(b, "fp_sw")
@@ -1514,8 +1544,9 @@ def arm_code(base, L, prev):
         E(mov_reg, 0, 4)
         E(bl, "c_mmrel")
     E(bl, "c_f8ram")
-    E(cmp_imm, 4, PAD_ALG)
-    E(b_cond, "fr_8", "eq")
+    if not P8:
+        E(cmp_imm, 4, PAD_ALG)
+        E(b_cond, "fr_8", "eq")
     E(cmp_imm, 4, PAD_INST)
     E(b_cond, "fr_s", "ne")
     a.label("fr_8")
@@ -1730,14 +1761,19 @@ def arm_code(base, L, prev):
     E(b_cond, "le_z", "lo")
     E(ldrb_imm, 6, 7, O_HOLD)
     E(movs_imm, 0, DIM_FM)                                                # pad 7 (lavender: bright while held), pad 8 (white), pad 3
-    E(cmp_imm, 6, 7)
-    E(b_cond, "le_7", "ne")
-    E(movs_imm, 0, COL_FM)
-    a.label("le_7")
+    if not P8:
+        E(cmp_imm, 6, 7)
+        E(b_cond, "le_7", "ne")
+        E(movs_imm, 0, COL_FM)
+        a.label("le_7")
     E(strh_imm, 0, 5, 2 * PAD_ALG)
     E(movs_imm, 0, DIM_INST)
-    E(cmp_imm, 6, 8)
-    E(b_cond, "le_8", "ne")
+    if P8:                                                                # (RH111) pad 8: bright with either list
+        E(cmp_imm, 6, 0)
+        E(b_cond, "le_8", "eq")
+    else:
+        E(cmp_imm, 6, 8)
+        E(b_cond, "le_8", "ne")
     E(movs_imm, 0, COL_INST)
     a.label("le_8")
     E(strh_imm, 0, 5, 2 * PAD_INST)
@@ -1975,4 +2011,6 @@ def install(img, report, base_addr):
         rhbuild.patch(img, core0.UPLOAD_BL0, f"bl #{prev['d0up']:#x}", bl(core0.UPLOAD_BL0, labels["c_f8up"]))
     report["fm8page"] = dict(prev={k: hex(v) for k, v in prev.items()}, labels={k: hex(v) for k, v in labels.items() if k.startswith("c_")},
                              tables={k: hex(v) for k, v in labels.items() if k.startswith("t_")})
+    if rhbuild.OPT.get("p8alg"):
+        report["fm8page"]["p8alg"] = True                                  # (RH111: the tests' Compat reads it)
     return labels, code_

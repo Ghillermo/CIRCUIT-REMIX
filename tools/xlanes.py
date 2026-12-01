@@ -100,8 +100,15 @@ def dec14(v6):
     return (v6 - 1) * 264
 
 
+def bkp_slots():
+    """the backup SRAM's slots: (RH106, OPT bbkeep) below the black box's record (its last 1 KB, tools/blackbox.py)"""
+    import rhbuild
+    n = 4096 // SLOT
+    return min(n, 3072 // SLOT) if rhbuild.OPT.get("bbkeep") else n
+
+
 def reg_table():
-    return b"".join(struct.pack("<IBBHI", s, n, k, 0, t) for s, n, k, t in REGS)
+    return b"".join(struct.pack("<IBBHI", s, bkp_slots() if k == K_BKP else n, k, 0, t) for s, n, k, t in REGS)
 
 
 NOES = [False]

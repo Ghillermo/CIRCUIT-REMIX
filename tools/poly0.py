@@ -60,6 +60,12 @@ def _s():
     return synth0
 
 
+def _gain():
+    """(RH118, OPT polygain) a poly track's level by its sounding voices (CIRCUIT-HACKS' Beta 3.42 chords): MIXG counts them"""
+    import rhbuild
+    return bool(rhbuild.OPT.get("polygain"))
+
+
 def _rh81():
     import rhbuild
     return bool(rhbuild.OPT.get("rh81"))
@@ -146,9 +152,12 @@ def items(lab):
           "tfr a,b", f"add #>${MF:x},b", "move b1,r4",
           "asl #6,a,a", f"add #>${S.TRK_BUF:x},a", "movep y:<<$ffffd0,b", "asl #5,b,b", "add b,a", "move a1,r3", "move r2,r5",
           "move x:(r4),a", "tst a", ("jcc", "ne", "mx_add"), "move #>$1,x0", "move x0,x:(r4)",
-          "do #$20,${mx_c:x}", "move y:(r5)+,x0", "move x0,y:(r3)+", ("label", "mx_c"), ("jmp", "mx_n"),
-          ("label", "mx_add"), "do #$20,${mx_a:x}", "move y:(r5)+,x0", "move y:(r3),a", "add x0,a", "move a,y:(r3)+", ("label", "mx_a"),
-          ("label", "mx_n"), "move (r1)+n1", "move (r2)+n2", ("label", "mx_l"), "rts"]
+          "do #$20,${mx_c:x}", "move y:(r5)+,x0", "move x0,y:(r3)+", ("label", "mx_c"), ("jmp", "mx_s" if _gain() else "mx_n"),
+          ("label", "mx_add"), "do #$20,${mx_a:x}", "move y:(r5)+,x0", "move y:(r3),a", "add x0,a", "move a,y:(r3)+", ("label", "mx_a")]
+    if _gain():                                                                # (RH118) MF + t = 1 + 2 x the track's sounding slots (vmode0's VMX2)
+        L += [("label", "mx_s"), f"move {ys('r1', S.S_STG)},a", f"cmp #${S.IDLE:x},a", ("bcc", "eq", "mx_n"),
+              "move x:(r4),a", "add #$2,a", "move a1,x:(r4)"]
+    L += [("label", "mx_n"), "move (r1)+n1", "move (r2)+n2", ("label", "mx_l"), "rts"]
     if cap():                                                                  # IDL (P:$126's jsr): the stock's call, then X:PC + 1
         L += [("label", "idl"), ("jscc", "cs", OLD_MAIN[1]), f"move x:>${PC:x},a", "add #$1,a", f"move a1,x:>${PC:x}", "rts"]
     if cap() == 3:
@@ -191,7 +200,7 @@ def pieces(lab):
         j = next(i for i, x in enumerate(its) if x == ("label", "low"))
         wl, ll = C0.asm_at(SP.short_items(its[j + 1:]), LOW_AT)
         assert LOW_AT + len(wl) <= LOW_END, f"poly0's low piece ends at {LOW_AT + len(wl):#x}"
-        wb, lb = C0.asm_at(SP.short_items(its[k:j]), B_AT)
+        wb, lb = C0.asm_at(_b_items(SP.short_items(its[k:j])), B_AT)
         import va0 as V
         assert B_AT + len(wb) <= V.OSI2_AT, f"poly0's piece B ends at {B_AT + len(wb):#x} (va0's va_osi at {V.OSI2_AT:#x})"
         its = items(dict(lab, pqa=ll["pqa"], pqc=ll["pqc"]))
@@ -213,6 +222,18 @@ def pieces(lab):
     return [(a_at, wa), (B_AT, wb)]
 
 
+def _b_items(bits):
+    """piece B's items as assembled (polycap 3): (RH118, polygain) short immediates where the value fits and one-word branches (room for the
+    count); the same items for piece B and for IDL's address in P:$126's jsr (RH118-RH128 took IDL from the long layout: P:$126 called
+    6 words past IDL, the stock's `jscs $1AE` never ran again: the boot hung with a card in)"""
+    import core0 as C0
+    if not _gain():
+        return bits
+    rep = {"sub #>$1,a": "sub #$1,a", "and #>$7,a": "and #$7,a", "move #>$20,n2": "move #$20,n2", "add #>$1,a": "add #$1,a"}
+    bits = [rep.get(x, x) if isinstance(x, str) else x for x in bits]
+    return C0.shorten(bits, B_AT)
+
+
 def segs(lab):
     out = pieces(lab)
     if cap():                                                                  # P:$126 -> jsr IDL (sent after the stock's block)
@@ -223,7 +244,8 @@ def segs(lab):
         its = items(lab)
         k = next(i for i, x in enumerate(its) if x == ("label", "setb"))
         j = next((i for i, x in enumerate(its) if x == ("label", "low")), len(its))
-        _, lb = C0.asm_at(SP.short_items(its[k:j]), B_AT)
+        bits = SP.short_items(its[k:j])
+        _, lb = C0.asm_at(_b_items(bits) if cap() == 3 and rhbuild.OPT.get("idlfix") else bits, B_AT)
         out.append((P_MAIN, [0x0BF080, lb["idl"]]))
         if cap() == 3:                                                          # the low piece over the stock's nops only
             assert not any(ws[LOW_AT:LOW_END]), "core 0's P:$10-$3D are no longer nops"

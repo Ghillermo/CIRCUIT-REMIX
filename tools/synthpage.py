@@ -782,6 +782,8 @@ def arm_code(base, L, prev, ui=False, menu2=False, env=False, spall=False, nobli
     a.label("yb_ok")
     E(mov_reg, 0, 4)
     a.label("yb_x")
+    if rhbuild.OPT.get("zret"):                                         # (RH105) Z = (r0 == 0) on return (outline's ZGET)
+        E(cmp_imm, 0, 0)
     E(pop_list, [4, 5], pc=True)
 
     # ---- c_syslot(r0 = track) -> r0 = its slot, NSL without one; clobbers r1-r3

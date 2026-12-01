@@ -1491,6 +1491,11 @@ def arm_code(base, L, prev):
     E(mov_reg, 4, 0)
     E(mov_reg, 5, 1)
     E(mov_reg, 6, 2)
+    import rhbuild as _rb
+    if _rb.OPT.get("dupknob"):                                            # (RH125; Hacks' Beta 5.58) Duplicate held: the destination to its lane
+        imm32(0, 0x200487C8 + 0xA0); E(ldr_imm, 0, 0, 0); E(lsls_imm, 0, 0, 7); E(b_cond, "re_r", "pl")   # Duplicate = bit 24
+        E(mov_reg, 0, 4); E(mov_reg, 1, 5); E(bl, "c_mxfind"); E(b, "re_x")   # (or the highest free one), nothing recorded
+        a.label("re_r")
     E(bl, "c_mxrecing")
     E(cmp_imm, 0, 0)
     E(b_cond, "re_x", "eq")
@@ -3197,7 +3202,13 @@ def arm_code(base, L, prev):
     bc("kn_o", "ne")
     E(bl, "c_mxrecing")
     E(cmp_imm, 0, 0)
-    bc("kn_p", "eq")
+    if rhbuild.OPT.get("dupknob"):                                        # (RH125) or Duplicate held: on to c_mxrec (the lane, no recording)
+        E(b_cond, "kn_dg", "ne")
+        imm32(0, 0x200487C8 + 0xA0); E(ldr_imm, 0, 0, 0); E(lsls_imm, 0, 0, 7)
+        bc("kn_p", "pl")
+        a.label("kn_dg")
+    else:
+        bc("kn_p", "eq")
     E(ldr_sp, 0, 0)
     E(ldr_sp, 1, 4)
     E(ldr_sp, 2, 8)
