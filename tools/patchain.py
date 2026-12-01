@@ -476,7 +476,12 @@ def arm_code(base, L, prev, iterled=False):
     E(b_cond, "nx_f", "ne")
     E(raw, ldrb_sp(1, F + 2))
     E(cmp_reg, 5, 1)
-    E(b_cond, "nx_f", "eq")
+    RF = bool(rhbuild.OPT.get("rangefix"))
+    E(b_cond, "nx_f", "hs" if RF else "eq")
+    if RF:                                                                # (RH107, Hacks' use_rangefix) before the first: the first too
+        E(mov_reg, 0, 8)
+        E(cmp_reg, 5, 0)
+        E(b_cond, "nx_f", "lo")
     E(adds_imm3, 7, 5, 1)
     E(b, "nx_h")
     a.label("nx_f")
@@ -550,6 +555,11 @@ def arm_code(base, L, prev, iterled=False):
         E(mov_reg, 3, 11)
         E(bl, "c_pcmt")
         E(mov_reg, 7, 0)
+    if RF:                                                                # (RH107) never a pattern >= 8: the first
+        E(cmp_imm, 7, 8)
+        E(b_cond, "nx_ok", "lo")
+        E(mov_reg, 7, 8)
+        a.label("nx_ok")
     E(raw, strb_sp(7, F + 1))
     E(pop_list, [4, 5, 6, 7], pc=True)
     if mutate():                                                          # (RH86) a stub tools/mutate.py turns into its b.w: the choice as it is

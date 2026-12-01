@@ -1,4 +1,4 @@
-<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Circuit Remix Alpha 0.15 — manual</title><style>
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Circuit Remix Alpha 0.17 — manual</title><style>
 :root { --bg:#f6f4ef; --fg:#1d1d1f; --muted:#5b5f66; --card:#ffffff; --accent:#ff6a13; --line:#e1ddd3; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg:#121315; --fg:#ececec; --muted:#a3a8ae; --card:#1c1d20; --line:#2c2e33; } }
 :root[data-theme="dark"] { --bg:#121315; --fg:#ececec; --muted:#a3a8ae; --card:#1c1d20; --line:#2c2e33; }
@@ -23,9 +23,9 @@ footer { color:var(--muted); text-align:center; font-size:13px; padding:24px; }
 p.lang { text-align:right; margin:0 0 8px; } p.lang a, section.feat a { color:var(--accent); font-weight:bold; }
 p.warn { background:rgba(255,106,19,.12); border-radius:8px; padding:10px 14px; }
 </style></head><body>
-<header class="cover"><h1>Circuit Remix</h1><p>Manual por vistas</p><p>Alpha 0.15</p><div class="bar"></div></header><main>
+<header class="cover"><h1>Circuit Remix</h1><p>Manual por vistas</p><p>Alpha 0.17</p><div class="bar"></div></header><main>
 <p class="lang"><a href="en.html">English</a> · <a href="../MANUAL.md">texto</a></p>
-<p class="warn">⚠️ <strong>Alpha 0.16 es experimental:</strong> el secuenciador de efectos y el looper (Alpha 0.13) se han probado en el aparato; casi todo lo demás desde Alpha 0.04, sobre todo en emulación. <strong>Haz una copia de tu tarjeta SD.</strong></p>
+<p class="warn">⚠️ <strong>Alpha 0.17 es experimental:</strong> el secuenciador de efectos y el looper (Alpha 0.13) se han probado en el aparato; casi todo lo demás desde Alpha 0.04, sobre todo en emulación. <strong>Haz una copia de tu tarjeta SD.</strong></p>
 <p>Circuit Remix en el Circuit Rhythm (firmware 2.0.1, build 5706), vista por vista.</p>
 <nav class="toc"><h2>Índice</h2>
 <h3>0. Introducción</h3><ol>
@@ -65,6 +65,7 @@ p.warn { background:rgba(255,106,19,.12); border-radius:8px; padding:10px 14px; 
 <li><a href="#mixer">5.1 Mixer</a></li>
 <li><a href="#fx">5.2 FX y Sidechain</a></li>
 <li><a href="#gridfx">5.3 Grid FX: secuenciador de efectos y looper</a></li>
+<li><a href="#global">5.4 Vista de macros global</a></li>
 </ol>
 <h3>6. Proyectos y ajustes</h3><ol>
 <li><a href="#projects">6.1 Projects y Packs</a></li>
@@ -205,6 +206,7 @@ p.warn { background:rgba(255,106,19,.12); border-radius:8px; padding:10px 14px; 
 <p><strong>Versiones S</strong> (A0.11S, A0.10S): sin las funciones que crean, cambian o borran ficheros de la tarjeta por su cuenta (copiar proyectos, borrar packs, copiar samples). La más segura para tu SD.</p>
 <p><strong>Alpha 0.10 / 0.10S</strong> = Alpha 0.11 / 0.11S sin los <a href="#modulos">módulos de Arrhythmia</a>.</p>
 <p><strong>Volver al firmware oficial:</strong> mantén <strong>Sample Rec + Samples + Note</strong> al encender (modo bootloader de Novation) y envía el oficial con la pestaña Firmware de la app («Oficial») o con Novation Components. Haz siempre una copia de tu tarjeta SD.</p>
+<p><em>(Alpha 0.17)</em>: <strong>caja negra.</strong> Si el aparato se cuelga o falla, se reinicia solo y guarda un registro (se conserva en un reinicio, no al apagar); <strong>Save parpadea en rojo</strong> hasta que lo leas con la app (botón <strong>Caja negra…</strong>) y lo vacíes. Sirve para saber qué pasó: envíalo si informas de un fallo.</p>
 </section>
 <h2 class="group">1. En cualquier vista</h2>
 <section class="feat" id="transporte"><h3><span class="code">1.1</span>Transporte, metrónomo y cuantizar</h3>
@@ -326,6 +328,13 @@ p.warn { background:rgba(255,106,19,.12); border-radius:8px; padding:10px 14px; 
 <tr><td><strong>Pads de sample mantenidos</strong> (arpegiador encendido)</td><td>★ arpegio de los samples mantenidos (también uno solo): cada golpe cambia el sample, con la velocity de su pad; con Record y Play se graba <em>(desde Alpha 0.0)</em></td></tr>
 </tbody></table>
 <p>Pulsar el botón sin mantenerlo elige la pista, como en el original. Desde el Mixer, Clear + pista hace lo del original. El arpegiador se enciende en <a href="#patternsettings">Pattern Settings</a> (Shift + pad 25).</p>
+<p><em>(Alpha 0.17)</em>:</p>
+<ul>
+<li><strong>Clear + Duplicate en una vista de pista</strong> (sin Shift) = pregunta (Duplicate parpadea en blanco unos segundos); <strong>otra vez = el patrón que ves vuelve a como está guardado en la tarjeta</strong> (el proyecto cargado). Save en rojo si no se puede: el proyecto sin guardar, un guardado en curso. No vuelven los carriles extra ni los destinos de la matriz.</li>
+<li><strong>Clear + botón de pista</strong> = el sonido del motor (VA, FM, granular) como se cargó o guardó el proyecto; un patch cargado después lo sustituye.</li>
+<li><strong>El arpegiador de samples</strong> toca a tiempo los golpes que caen entre micropasos (a 1/16, 1/8 o 1/4 con un arpegio más rápido) y sigue sonando con la pista silenciada.</li>
+<li><strong>Mantén un paso y toca una nota en un teclado MIDI</strong> por el canal de la pista: la nota entra en el paso, como una tecla de la vista Note.</li>
+</ul>
 </section>
 <section class="feat" id="menu"><h3><span class="code">2.2</span>El menú de pista</h3>
 <div class="summary"><p><strong>Cómo se llega:</strong> toca el botón de la pista elegida (el menú se queda abierto hasta que eliges algo o lo vuelves a tocar), o mantén el botón de cualquier pista (el menú solo mientras lo mantienes)</p></div>
@@ -445,6 +454,7 @@ p.warn { background:rgba(255,106,19,.12); border-radius:8px; padding:10px 14px; 
 <li>Hasta Alpha 0.11 el menú era: 1 stock, 2 Stock+, 3 Granular, 4 Sinte, 5 Envolvente, 6 Matriz, 7 Secuenciables, 8 Project init, 16 No secuenciables.</li>
 </ul>
 <p><em>(Alpha 0.13)</em>: con el FM, la <strong>fila 3</strong> del menú = los operadores 1-8. El menú fijo ya no se cierra al elegir una página ni con Shift, Clear o Duplicate.</p>
+<p><em>(Alpha 0.17)</em>: <strong>Clear mantenido + un pad de página</strong> (2, 3, 5 en una pista granular / VA / FM, o 10, Stock+) = los knobs de esa página a su valor por defecto.</p>
 </section>
 <section class="feat" id="stockplus"><h3><span class="code">2.3</span>Página Stock+</h3>
 <div class="summary"><p><strong>Cómo se llega:</strong> menú de pista, pad 10 (hasta 0.11, pad 2), en una pista con un sample, el granular o el sinte</p></div>
@@ -659,6 +669,7 @@ p.warn { background:rgba(255,106,19,.12); border-radius:8px; padding:10px 14px; 
 <li>El LED de K7 va en el color del tipo y brilla según la cantidad; con Shift, a tope. Clear + K7: apagado y suave.</li>
 <li>El waveshaper se guarda con el proyecto y lo llevan Clear + el botón de la pista y Duplicate.</li>
 </ul>
+<p><em>(Alpha 0.17)</em>: en el granular y el sinte, <strong>el pliegue (fold) del waveshaper se limita por la nota</strong>: menos aliasing en las notas agudas.</p>
 </section>
 <section class="feat" id="granular"><h3><span class="code">2.4</span>Página Granular</h3>
 <div class="summary"><p><strong>Cómo se llega:</strong> Sample mode, selector (pad 8), pad 23 (pone el granular y su página), o menú de pista, pad 2 (su página)</p></div>
@@ -1010,9 +1021,9 @@ p.warn { background:rgba(255,106,19,.12); border-radius:8px; padding:10px 14px; 
 <tr><td><strong>9-16</strong></td><td>el operador 1-8 a editar (portadores verde, moduladores azul, el elegido brillante; los que el algoritmo no usa, apagados)</td></tr>
 <tr><td><strong>3</strong></td><td>la envolvente de pitch (lavanda)</td></tr>
 <tr><td><strong>7</strong> <em>(Alpha 0.16)</em></td><td><strong>el mapa del algoritmo</strong> en los pads 9-32: un toque = fijo (otro toque lo quita), mantenido = mientras se mantiene (<a href="#fm">abajo</a>)</td></tr>
-<tr><td><strong>Shift + 7</strong></td><td>los 56 algoritmos en los pads 9-32, en tres páginas con ▼ / ▲ (los de 4 operadores verdes, los de 8 ámbar, los del DX7 blancos); uno pulsado = ese algoritmo (hasta Alpha 0.15: el pad 7 mantenido)</td></tr>
 <tr><td><strong>Clear + 7</strong></td><td>una voz tocable del algoritmo (todos los ratios a 1)</td></tr>
-<tr><td><strong>8 mantenido</strong></td><td>los 24 instrumentos de partida (en el color de su familia); uno pulsado = cargado</td></tr>
+<tr><td><strong>8 mantenido</strong> <em>(Alpha 0.17)</em></td><td>los 56 algoritmos en los pads 9-32, en tres páginas con ▼ / ▲ (los de 4 operadores verdes, los de 8 ámbar, los del DX7 blancos); uno pulsado = ese algoritmo (Alpha 0.16: Shift + pad 7; hasta 0.15: el pad 7 mantenido)</td></tr>
+<tr><td><strong>Shift + 8</strong> <em>(Alpha 0.17)</em></td><td>los 24 instrumentos de partida (en el color de su familia); uno pulsado = cargado (hasta Alpha 0.16: el pad 8 mantenido)</td></tr>
 <tr><td><strong>24</strong> <em>(Alpha 0.16)</em></td><td>cierra la página (hasta Alpha 0.15: un toque al pad 7)</td></tr>
 </tbody></table>
 <p><strong>Los knobs</strong> (en la página FM y en la página Sinte de una pista con FM: menú, pad 2 = el operador, pad 3 = la envolvente de pitch):</p>
@@ -1061,6 +1072,11 @@ p.warn { background:rgba(255,106,19,.12); border-radius:8px; padding:10px 14px; 
 <li>Con 3 o 4 voces en unísono el nivel baja (0,82 / 0,71) para no saturar.</li>
 <li>Una pista que nunca eligió modo suena como hasta Alpha 0.11.</li>
 <li><strong>Se guarda con el proyecto en la tarjeta</strong> <em>(Alpha 0.12)</em> (no en las versiones S).</li>
+</ul>
+<p><em>(Alpha 0.17)</em>:</p>
+<ul>
+<li><strong>Limitador de voces:</strong> cuando el procesador de sonido se queda sin tiempo (muchas voces FM o VA a 2×), se apaga con un fundido corto una voz ya soltada (VA primero, la más baja), o en unísono / un acorde del latch la más antigua; la pista queda con menos voces hasta que vuelve a haber sitio (se comprueba cada 2 s). Una nota sola nunca se corta.</li>
+<li><strong>Acordes más fuertes:</strong> el nivel de una pista poly sigue a las voces que suenan.</li>
 </ul>
 </section>
 <section class="feat" id="envolvente"><h3><span class="code">2.9</span>Página Envolvente</h3>
@@ -1189,6 +1205,7 @@ p.warn { background:rgba(255,106,19,.12); border-radius:8px; padding:10px 14px; 
 <p>El pad 8 del menú devuelve también la matriz y los No secuenciables a sus valores de fábrica; los carriles conservan su destino y sus datos.</p>
 <p><em>(Alpha 0.13)</em>: <strong>todos los parámetros</strong> (salvo los operadores del FM) son destinos, en el orden de las vistas de la pista y solo los que tiene su motor: los extras de OSC 1, la Envolvente, el tipo de waveshaper, la capa Shift de Stock+, nivel, panorama y envíos.</p>
 <p><em>(Alpha 0.16)</em>: <strong>carriles extra de automatización</strong>: al grabar un knob sin carril libre del original, toma un carril propio (un valor por paso; entre dos pasos con valor el parámetro va en línea recta). Hasta 92 en total. Se guardan con el proyecto en el banco de patches del pack (no en el pack interno ni en las versiones S). Las páginas Sinte / OSC de un VA se graban también en cualquier pista (hasta Alpha 0.15, solo en la pista 3).</p>
+<p><em>(Alpha 0.17)</em>: <strong>Duplicate mantenido + un knob</strong> de una página propia (Stock+, Granular, OSC, Envolvente…) = ese knob toma un carril de automatización (el suyo o el libre más alto) sin grabar nada; el knob se mueve también.</p>
 </section>
 <section class="feat" id="entrada"><h3><span class="code">2.11</span>Entrada de línea y enlace estéreo</h3>
 <div class="summary"><p><strong>Cómo se llega:</strong> Sample mode, selector (pad 8): pads 18 / 19 y 2 / 3; enlace: pad 14 (hasta 0.11: pads 8 / 15 / 16 y 14)</p></div>
@@ -1219,6 +1236,7 @@ p.warn { background:rgba(255,106,19,.12); border-radius:8px; padding:10px 14px; 
 </tbody></table>
 <p><strong>El editor:</strong> los 32 pads son dos octavas de piano desde la tónica (fila 4 = las blancas de la octava de abajo, el pad 25 = la tónica; fila 3 = sus negras; filas 2 / 1 = la octava de arriba). Cada tecla enciende o apaga su grado (7 como máximo); la más alta es el <strong>periodo</strong>: la tónica de la siguiente iteración (la octava u otra, hasta 24 semitonos). Tónica blanca, grados verdes, periodo azul.</p>
 <p>Al cerrar el editor, el teclado toca la escala: una iteración por fila (dos si tiene 4 notas o menos); ▲ / ▼ mueven una fila. Sin teclas, vuelve el piano del original. Se guarda con el proyecto.</p>
+<p><em>(Alpha 0.17)</em>: en el editor de la escala (vista Note expandida, Shift + Note), <strong>el pad 8 = teclado Jankó</strong> sí / no (magenta / tenue): filas de tonos enteros, la de encima un semitono más baja; se guarda con la escala de la pista.</p>
 </section>
 <h2 class="group">3. Pasos y patrón</h2>
 <section class="feat" id="velocity"><h3><span class="code">3.1</span>Velocity y Micro Step</h3>
@@ -1595,6 +1613,7 @@ p.warn { background:rgba(255,106,19,.12); border-radius:8px; padding:10px 14px; 
 <tr><td><strong>Fixed Recording</strong> (pads 17-21, del original)</td><td>con reloj MIDI externo, usa el tempo del reloj que llega <em>(desde Alpha 0.02)</em></td></tr>
 </tbody></table>
 <p><strong>Copiar un sample</strong> (transporte parado): Duplicate + hueco con sample (parpadea en amarillo); Duplicate + hueco B (de este pack o, tras cargar otro, de ese): verde ~1,5 s y B suena al momento. Si B tiene sample, parpadea en blanco y Duplicate + B otra vez antes de ~5 s lo sobrescribe. Rojo = no se ha podido (memoria llena, aparato ocupado o pack interno).</p>
+<p><em>(Alpha 0.17)</em>: <strong>de la grabación al loop de una pista:</strong> en Sample Rec, <strong>Duplicate + botón de pista</strong> = esa pista recibe la próxima toma (su botón parpadea en amarillo; Clear = ninguna). Al acabar de grabar, <strong>el patrón que se edita en esa pista se sustituye</strong> por un paso que toca el sample en one-shot, con la longitud de Fixed Recording (o la medida de la toma).</p>
 </section>
 <section class="feat" id="patches"><h3><span class="code">4.3</span>Patches del pack y starters</h3>
 <div class="summary"><p><strong>Cómo se llega:</strong> Sample mode: mantener un pad de motor, o el pad 8</p></div>
@@ -1610,6 +1629,7 @@ p.warn { background:rgba(255,106,19,.12); border-radius:8px; padding:10px 14px; 
 </tbody></table>
 <p>Un hueco vacío del pack enseña primero un patch de ejemplo hasta que guardas encima. <strong>No están en Alpha 0.13S, 0.14S ni 0.15S</strong> (escriben en la tarjeta).</p>
 <p><em>(Alpha 0.16)</em>: con la lista del pack abierta (pad 8 mantenido), <strong>Duplicate + un hueco vacío</strong> = guarda ahí el sonido de la pista al momento (verde; rojo si no se puede: pack interno o una pista de sample / entrada). Con un hueco elegido antes (A), Duplicate + vacío sigue moviendo / copiando A.</p>
+<p><em>(Alpha 0.17)</em>: <strong>escuchar:</strong> mientras mantienes un patch o un starter de la lista, la pista toca su Do (nota 60); al soltar, para. Un patch FM suena unos 120 ms después de pulsarlo (lo que tarda en llegar entero al procesador de sonido).</p>
 </section>
 <h2 class="group">5. Mezcla y efectos</h2>
 <section class="feat" id="mixer"><h3><span class="code">5.1</span>Mixer</h3>
@@ -1623,6 +1643,12 @@ p.warn { background:rgba(255,106,19,.12); border-radius:8px; padding:10px 14px; 
 </tbody></table>
 <p>El pad 9 sin Shift sigue siendo el Mute Recall del original. El modo cue no se guarda.</p>
 <p>La vista Grid FX (Shift + Mixer): ver <a href="#gridfx">Grid FX</a> <em>(Alpha 0.13)</em>. Los huecos fijados con el pad 16 se ven en fuerte, como en el original.</p>
+<p><em>(Alpha 0.17)</em>:</p>
+<ul>
+<li><strong>Solo:</strong> mantén el <strong>pad 16</strong> y toca pads de pista = solo esas pistas; un toque al pad 16 = los mutes de antes (lima: modo flip). Melocotón.</li>
+<li><strong>Modo cue:</strong> el clic del metrónomo suena solo a la derecha (el cue).</li>
+<li>La <a href="#global">vista de macros global</a>: Mixer + Patterns.</li>
+</ul>
 </section>
 <section class="feat" id="fx"><h3><span class="code">5.2</span>FX y Sidechain</h3>
 <div class="summary"><p><strong>Cómo se llega:</strong> botón FX; Sidechain = Shift + FX</p></div>
@@ -1638,6 +1664,7 @@ p.warn { background:rgba(255,106,19,.12); border-radius:8px; padding:10px 14px; 
 <tr><td>Sidechain</td><td><strong>Clear + knob</strong></td><td>K1-K4: el valor de su preset; K6-K8: el de fábrica; K5: el umbral del original</td></tr>
 </tbody></table>
 <p>Con Shift, el brillo de cada knob muestra su valor. Reverb, delay y sidechain se guardan con el proyecto; la resonancia y el compresor son del aparato. El compresor solo se oye si está encendido (Advanced Setup).</p>
+<p><em>(Alpha 0.17)</em>: en la vista FX, <strong>Shift + pad 25</strong> = el filtro master al centro (apagado) y otra vez a donde estaba (rojo con Shift); moverlo lo vuelve a encender desde ahí.</p>
 </section>
 <section class="feat" id="gridfx"><h3><span class="code">5.3</span>Grid FX: secuenciador de efectos y looper</h3>
 <div class="summary"><p><strong>Cómo se llega:</strong> Shift + Mixer (la vista Grid FX); Sample mode, selector, pad 21</p></div>
@@ -1665,6 +1692,40 @@ p.warn { background:rgba(255,106,19,.12); border-radius:8px; padding:10px 14px; 
 <li>LEDs: 9 / 10 rojo tenue, rojo fuerte grabando, ámbar armado; 11-14 oscuro vacío, ámbar tenue con audio, medio el elegido, fuerte sonando.</li>
 <li>Hasta ≈ 6,7 s por loop, estéreo. Los loops no se guardan.</li>
 </ul>
+<p><em>(Alpha 0.17)</em>:</p>
+<ul>
+<li><strong>Paso de silencio:</strong> en la vista de samples de la pista de efectos, <strong>Clear + un paso vacío</strong> = un paso gris que calla el master mientras dura.</li>
+<li><strong>Digitiser mantenido:</strong> <strong>K4</strong> = un lanzamiento al delay mientras está encendido; <strong>K5</strong> = una envolvente de su cantidad (a la derecha baja a limpio, a la izquierda sube desde limpio; más lejos del centro, más lenta).</li>
+<li><strong>Pista PGM-seq</strong> (Sample mode, selector, <strong>pad 22</strong>, naranja claro): la pista no suena; cada nota sale como <strong>Program Change</strong> por su canal MIDI con el número = el sample del paso (con PGM Tx encendido en Setup).</li>
+</ul>
+</section>
+<section class="feat" id="global"><h3><span class="code">5.4</span>Vista de macros global</h3>
+<div class="summary"><p><strong>Cómo se llega:</strong> mantén Mixer y pulsa Patterns (o al revés)</p></div>
+<p>★ <em>(Alpha 0.17)</em> (como CIRCUIT-HACKS): <strong>un knob mueve a la vez lo mismo en varias pistas.</strong> Mixer y Patterns en blanco mientras la vista está abierta.</p>
+<p><strong>Página 1</strong> (al abrir): gira un knob Kn para elegirlo; los pads dicen qué mueve:</p>
+<table><thead><tr><th>Pads</th><th>Fila</th><th>Qué mueve el knob elegido en la pista n</th></tr></thead><tbody>
+<tr><td>1-8</td><td>1</td><td>el knob n de la pista (lo que hace su propio knob n)</td></tr>
+<tr><td>9-16</td><td>2</td><td>su nivel del Mixer</td></tr>
+<tr><td>17-24</td><td>3</td><td>su envío a la reverb</td></tr>
+<tr><td>25-32</td><td>4</td><td>su envío al delay</td></tr>
+</tbody></table>
+<ul>
+<li>Un toque en un pad = esa pista sí / no para el knob elegido (brillante = enlazada, en el color de la pista).</li>
+<li>Los knobs: el color de su primera pista enlazada (brillante el elegido); el elegido sin enlaces, blanco tenue.</li>
+<li><strong>Se guarda con el proyecto.</strong></li>
+</ul>
+<p><strong>Página 2</strong> (<strong>Octave ▲</strong>; <strong>Octave ▼</strong> vuelve a la página 1; se enciende en blanco el que lleva a la otra): una rejilla. <strong>La columna n = el knob Kn = la pista n</strong>:</p>
+<table><thead><tr><th>Pads</th><th>Fila</th><th>Qué mueve Kn en la pista n</th></tr></thead><tbody>
+<tr><td>1-8</td><td>1</td><td>el paso bajo (su K7)</td></tr>
+<tr><td>9-16</td><td>2</td><td>el panorama</td></tr>
+<tr><td>17-24</td><td>3</td><td>el slope (su K4)</td></tr>
+<tr><td>25-32</td><td>4</td><td>la distorsión (su K5)</td></tr>
+</tbody></table>
+<ul>
+<li>Un pad encendido (el color de la pista; tenue = apagado) = ese knob mueve ese parámetro; un toque lo cambia. Un knob mueve todas las filas encendidas de su columna.</li>
+<li>La rejilla no se guarda con el proyecto: empieza vacía al encender.</li>
+</ul>
+<p><strong>Cerrar:</strong> Mixer y Patterns otra vez, Mixer o Patterns solos, o cualquier otro botón (Record, Play, Shift y Clear no la cierran). Mantener el segundo botón medio segundo o más = abierta solo mientras lo mantienes.</p>
 </section>
 <h2 class="group">6. Proyectos y ajustes</h2>
 <section class="feat" id="projects"><h3><span class="code">6.1</span>Projects y Packs</h3>
@@ -1724,7 +1785,9 @@ p.warn { background:rgba(255,106,19,.12); border-radius:8px; padding:10px 14px; 
 <tr><td><strong>Bitcrush</strong></td><td>Stock+, Shift + K7</td><td><a href="#stockplus">2.3 Página Stock+</a></td><td>Alpha 0.02</td></tr>
 <tr><td><strong>Borrar la automatización de un paso</strong></td><td>Clear + paso en Velocity</td><td><a href="#velocity">3.1 Velocity y Micro Step</a></td><td>Alpha 0.09</td></tr>
 <tr><td><strong>Borrar un pack</strong></td><td>Clear + pack dos veces en Packs</td><td><a href="#projects">6.1 Projects y Packs</a></td><td>Alpha 0.01</td></tr>
+<tr><td><strong>Bypass del filtro master</strong></td><td>vista FX, Shift + pad 25</td><td><a href="#fx">5.2 FX y Sidechain</a></td><td>Alpha 0.17</td></tr>
 <tr><td><strong>Cadenas con reglas</strong></td><td>patrones que se encadenan «n veces A, luego B»</td><td><a href="#patterns">3.3 Patterns: cadenas</a></td><td>Alpha 0.0</td></tr>
+<tr><td><strong>Caja negra</strong></td><td>registro de fallos que lee la app; Save parpadea en rojo</td><td><a href="#instalar">0.3 Instalar y volver al original</a></td><td>Alpha 0.17</td></tr>
 <tr><td><strong>Carril extra</strong></td><td>una novena automatización, un valor por paso</td><td><a href="#matriz">2.10 Matriz, Secuenciables y No secuenciables</a></td><td>Alpha 0.10</td></tr>
 <tr><td><strong>Carriles extra de automatización</strong></td><td>más carriles al grabar knobs, guardados en el banco de patches</td><td><a href="#matriz">2.10 Matriz, Secuenciables y No secuenciables</a></td><td>Alpha 0.16</td></tr>
 <tr><td><strong>Compresor master</strong></td><td>umbral, soft clip, ataque y release en la vista Sidechain</td><td><a href="#fx">5.2 FX y Sidechain</a></td><td>Alpha 0.0</td></tr>
@@ -1748,6 +1811,7 @@ p.warn { background:rgba(255,106,19,.12); border-radius:8px; padding:10px 14px; 
 <tr><td><strong>Envíos al Grid FX</strong></td><td>cuánto de cada pista pasa por el Grid FX; K1-K8 de la pista de efectos</td><td><a href="#gridfx">5.3 Grid FX: secuenciador de efectos y looper</a></td><td>Alpha 0.13</td></tr>
 <tr><td><strong>Envíos de FX en los knobs</strong></td><td>▼ / ▲ en la vista FX</td><td><a href="#fx">5.2 FX y Sidechain</a></td><td>Alpha 0.0</td></tr>
 <tr><td><strong>Escala propia</strong></td><td>una escala por pista; Shift en la vista Note</td><td><a href="#note">2.12 Vista Note</a></td><td>Alpha 0.0</td></tr>
+<tr><td><strong>Escuchar patches</strong></td><td>mantener un patch de la lista lo toca</td><td><a href="#patches">4.3 Patches del pack y starters</a></td><td>Alpha 0.17</td></tr>
 <tr><td><strong>Filtro / VCA</strong></td><td>nivel, envolvente y filtro en una página; menú, pad 4</td><td><a href="#filtro">2.6 Páginas Filtro / VCA y Envolvente + LFO</a></td><td>Alpha 0.12</td></tr>
 <tr><td><strong>Fixed Recording con reloj externo</strong></td><td>la duración al tempo del reloj MIDI que llega</td><td><a href="#samplerec">4.2 Sample Rec</a></td><td>Alpha 0.02</td></tr>
 <tr><td><strong>FM de 8 operadores</strong></td><td>el FM de CIRCUIT-HACKS; Sample mode, selector, pad 24</td><td><a href="#fm">2.7 FM de 8 operadores</a></td><td>Alpha 0.12</td></tr>
@@ -1757,6 +1821,7 @@ p.warn { background:rgba(255,106,19,.12); border-radius:8px; padding:10px 14px; 
 <tr><td><strong>Ganancia de la entrada</strong></td><td>0 a +24 dB en la entrada de línea; Advanced Setup, K3</td><td><a href="#setup">6.2 Setup y Advanced Setup</a></td><td>Alpha 0.16</td></tr>
 <tr><td><strong>Gate por pulsación</strong></td><td>el golpe dura lo que mantienes el pad; Micro Step, pad 32</td><td><a href="#velocity">3.1 Velocity y Micro Step</a></td><td>Alpha 0.04</td></tr>
 <tr><td><strong>General MIDI</strong></td><td>las pistas por el canal 10 con su nota GM; Setup, pad 22</td><td><a href="#setup">6.2 Setup y Advanced Setup</a></td><td>Alpha 0.04</td></tr>
+<tr><td><strong>Grabación al loop de una pista</strong></td><td>Sample Rec, Duplicate + botón de pista</td><td><a href="#samplerec">4.2 Sample Rec</a></td><td>Alpha 0.17</td></tr>
 <tr><td><strong>Grabación estéreo</strong></td><td>L y R en dos huecos; Sample Rec, pad 24</td><td><a href="#samplerec">4.2 Sample Rec</a></td><td>Alpha 0.04</td></tr>
 <tr><td><strong>Granular</strong></td><td>el motor granular en hasta 4 pistas; Sample mode, selector, pad 23; menú pad 2</td><td><a href="#granular">2.4 Página Granular</a></td><td>Alpha 0.04</td></tr>
 <tr><td><strong>Guardar al parar</strong></td><td>Save espera a parar; Advanced Setup, pad 24</td><td><a href="#setup">6.2 Setup y Advanced Setup</a></td><td>Alpha 0.10</td></tr>
@@ -1764,6 +1829,7 @@ p.warn { background:rgba(255,106,19,.12); border-radius:8px; padding:10px 14px; 
 <tr><td><strong>Knob hold</strong></td><td>un knob sigue moviendo lo suyo al cambiar de vista; Setup, pad 23</td><td><a href="#setup">6.2 Setup y Advanced Setup</a></td><td>Alpha 0.16</td></tr>
 <tr><td><strong>Latch</strong></td><td>un acorde que sigue a cada nota; Shift + tecla en la vista Note</td><td><a href="#note">2.12 Vista Note</a></td><td>Alpha 0.12</td></tr>
 <tr><td><strong>LFO de tono</strong></td><td>Stock+, K3 / K4; libre o a tempo</td><td><a href="#stockplus">2.3 Página Stock+</a></td><td>Alpha 0.01</td></tr>
+<tr><td><strong>Limitador de voces</strong></td><td>apaga voces cuando el procesador de sonido no llega</td><td><a href="#voces">2.8 Voz: modos, polifonía y unísono</a></td><td>Alpha 0.17</td></tr>
 <tr><td><strong>Longitud fija</strong></td><td>los golpes a mano con una longitud; Micro Step, pad 31</td><td><a href="#velocity">3.1 Velocity y Micro Step</a></td><td>Alpha 0.04</td></tr>
 <tr><td><strong>Looper</strong></td><td>4 loops grabados de la entrada o la mezcla; vista Grid FX, pads 9-14</td><td><a href="#gridfx">5.3 Grid FX: secuenciador de efectos y looper</a></td><td>Alpha 0.13</td></tr>
 <tr><td><strong>Mapa del algoritmo FM</strong></td><td>los caminos del algoritmo en los pads; enlazar operadores = algoritmo propio; página FM, pad 7</td><td><a href="#fm">2.7 FM de 8 operadores</a></td><td>Alpha 0.16</td></tr>
@@ -1783,8 +1849,10 @@ p.warn { background:rgba(255,106,19,.12); border-radius:8px; padding:10px 14px; 
 <tr><td><strong>Nudge</strong></td><td>mueve el tramo elegido un paso; pad 26 de Pattern Settings</td><td><a href="#patternsettings">3.2 Pattern Settings y probabilidad</a></td><td>Alpha 0.0</td></tr>
 <tr><td><strong>Órdenes fractal / deconstruido</strong></td><td>pads 27 / 28 de Pattern Settings</td><td><a href="#patternsettings">3.2 Pattern Settings y probabilidad</a></td><td>Alpha 0.0</td></tr>
 <tr><td><strong>Página Stock+</strong></td><td>ocho knobs más por pista; menú, pad 10; desde 0.07 también en el granular y el sinte</td><td><a href="#stockplus">2.3 Página Stock+</a></td><td>Alpha 0.01</td></tr>
+<tr><td><strong>Paso de silencio</strong></td><td>Clear + paso vacío en la pista de efectos</td><td><a href="#gridfx">5.3 Grid FX: secuenciador de efectos y looper</a></td><td>Alpha 0.17</td></tr>
 <tr><td><strong>Patches del pack</strong></td><td>64 patches de sinte y granular por pack; Sample mode, pad 8 mantenido</td><td><a href="#patches">4.3 Patches del pack y starters</a></td><td>Alpha 0.13</td></tr>
 <tr><td><strong>Pattern Mutate</strong></td><td>listas de patrones al azar por pista (diseño de mefisme); Shift + Duplicate</td><td><a href="#mutate">3.4 Pattern Mutate</a></td><td>Alpha 0.13</td></tr>
+<tr><td><strong>Pista PGM-seq</strong></td><td>sus notas salen como Program Change; Sample mode, selector, pad 22</td><td><a href="#gridfx">5.3 Grid FX: secuenciador de efectos y looper</a></td><td>Alpha 0.17</td></tr>
 <tr><td><strong>Polifonía</strong></td><td>hasta 4 voces de sinte (VA o FM); Sample mode, un toque al pad 16</td><td><a href="#voces">2.8 Voz: modos, polifonía y unísono</a></td><td>Alpha 0.12</td></tr>
 <tr><td><strong>Program Change</strong></td><td>canales de escucha y salida; Setup, pads 29 / 30</td><td><a href="#setup">6.2 Setup y Advanced Setup</a></td><td>Alpha 0.0</td></tr>
 <tr><td><strong>Project init</strong></td><td>la voz de la pista como se cargó o guardó; menú, pad 16 (rojo; hasta 0.11, pad 8)</td><td><a href="#menu">2.2 El menú de pista</a></td><td>Alpha 0.09</td></tr>
@@ -1792,6 +1860,7 @@ p.warn { background:rgba(255,106,19,.12); border-radius:8px; padding:10px 14px; 
 <tr><td><strong>Repetir la escena</strong></td><td>la escena actual 1-8 veces; Mixer, Shift + pads 9-16</td><td><a href="#mixer">5.1 Mixer</a></td><td>Alpha 0.0</td></tr>
 <tr><td><strong>Reset de knobs de pista</strong></td><td>Clear + botón de la pista</td><td><a href="#pista">2.1 El botón de pista</a></td><td>Alpha 0.0</td></tr>
 <tr><td><strong>Resonancia master</strong></td><td>Shift + ▲ / ▼ en la vista FX</td><td><a href="#fx">5.2 FX y Sidechain</a></td><td>Alpha 0.0</td></tr>
+<tr><td><strong>Restaurar el patrón</strong></td><td>el patrón como está en la tarjeta; Clear + Duplicate dos veces en una vista de pista</td><td><a href="#pista">2.1 El botón de pista</a></td><td>Alpha 0.17</td></tr>
 <tr><td><strong>Retornos de FX como fuente</strong></td><td>la reverb o el delay como sonido de una pista de entrada; Sample mode, selector, pads 2 / 3</td><td><a href="#entrada">2.11 Entrada de línea y enlace estéreo</a></td><td>Alpha 0.06</td></tr>
 <tr><td><strong>Ring mod</strong></td><td>Stock+, K5 (Shift: la frecuencia)</td><td><a href="#stockplus">2.3 Página Stock+</a></td><td>Alpha 0.02</td></tr>
 <tr><td><strong>Scan</strong></td><td>mueve el inicio de cada nota o del loop; Stock+, K8</td><td><a href="#stockplus">2.3 Página Stock+</a></td><td>Alpha 0.02</td></tr>
@@ -1802,16 +1871,20 @@ p.warn { background:rgba(255,106,19,.12); border-radius:8px; padding:10px 14px; 
 <tr><td><strong>Sinte</strong></td><td>desde 0.12 el VA de CIRCUIT-HACKS (OSC 1 / OSC 2); Sample mode, selector, pad 20; menú pads 2 / 3</td><td><a href="#sinte">2.5 Páginas OSC 1 / OSC 2 (el VA)</a></td><td>Alpha 0.05</td></tr>
 <tr><td><strong>Snapshot</strong></td><td>los knobs movidos, a un paso; Record mantenido + paso</td><td><a href="#velocity">3.1 Velocity y Micro Step</a></td><td>Alpha 0.09</td></tr>
 <tr><td><strong>Sobremuestreo 2×</strong></td><td>el VA con menos aliasing; Sample mode, selector, pad 4</td><td><a href="#sinte">2.5 Páginas OSC 1 / OSC 2 (el VA)</a></td><td>Alpha 0.13</td></tr>
+<tr><td><strong>Solo en el Mixer</strong></td><td>pad 16 mantenido + pads de pista</td><td><a href="#mixer">5.1 Mixer</a></td><td>Alpha 0.17</td></tr>
+<tr><td><strong>Sonido del proyecto con Clear</strong></td><td>Clear + botón de pista = el sonido del motor como se cargó o guardó</td><td><a href="#pista">2.1 El botón de pista</a></td><td>Alpha 0.17</td></tr>
 <tr><td><strong>Sonido del proyecto en la tarjeta</strong></td><td>el FM, los modos de voz y los valores del VA con el proyecto, en el banco de patches</td><td><a href="#guardado">A.1 Qué se guarda y dónde</a></td><td>Alpha 0.12</td></tr>
 <tr><td><strong>Starters</strong></td><td>sonidos de partida por motor; Sample mode, pad de motor mantenido</td><td><a href="#patches">4.3 Patches del pack y starters</a></td><td>Alpha 0.13</td></tr>
 <tr><td><strong>Stretch</strong></td><td>más lento o rápido sin cambiar el tono; Stock+ K7, Sample mode pads 9 / 10</td><td><a href="#stockplus">2.3 Página Stock+</a></td><td>Alpha 0.02</td></tr>
 <tr><td><strong>Sub y ruido de OSC 1</strong></td><td>sub una octava abajo y ruido, con OSC 2 en reposo; OSC 1, K5 / K6 / K8</td><td><a href="#sinte">2.5 Páginas OSC 1 / OSC 2 (el VA)</a></td><td>Alpha 0.16</td></tr>
 <tr><td><strong>Teclado externo al arpegiador</strong></td><td>Advanced Setup, pad 22</td><td><a href="#setup">6.2 Setup y Advanced Setup</a></td><td>Alpha 0.04</td></tr>
+<tr><td><strong>Teclado Jankó</strong></td><td>editor de escala, pad 8</td><td><a href="#note">2.12 Vista Note</a></td><td>Alpha 0.17</td></tr>
 <tr><td><strong>Thru: Out 2 / Merge / Filter</strong></td><td>Duplicate en Advanced Setup</td><td><a href="#setup">6.2 Setup y Advanced Setup</a></td><td>Alpha 0.0</td></tr>
 <tr><td><strong>Tipo de filtro (24 dB, comb)</strong></td><td>Stock+, Shift + K6</td><td><a href="#stockplus">2.3 Página Stock+</a></td><td>Alpha 0.02</td></tr>
 <tr><td><strong>Umbral del compresor</strong></td><td>K5 de la vista Sidechain</td><td><a href="#fx">5.2 FX y Sidechain</a></td><td>Alpha 0.01</td></tr>
 <tr><td><strong>Unísono</strong></td><td>las voces de una pista en la misma nota, desafinadas; pad 16 mantenido, K2</td><td><a href="#voces">2.8 Voz: modos, polifonía y unísono</a></td><td>Alpha 0.12</td></tr>
 <tr><td><strong>Vista de automatización</strong></td><td>los pasos con automatización de knobs en amarillo, y escucharlos; Velocity + Shift, o Velocity otra vez (fija)</td><td><a href="#velocity">3.1 Velocity y Micro Step</a></td><td>Alpha 0.09</td></tr>
+<tr><td><strong>Vista de macros global</strong></td><td>un knob mueve lo mismo en varias pistas; página 2 con Octave ▲; Mixer + Patterns</td><td><a href="#global">5.4 Vista de macros global</a></td><td>Alpha 0.17</td></tr>
 <tr><td><strong>Waveshaper</strong></td><td>suave, duro, plegado o bitcrush en el granular y el sinte; Stock+, K7 (Shift: el tipo)</td><td><a href="#stockplus">2.3 Página Stock+</a></td><td>Alpha 0.07</td></tr>
 </tbody></table></section>
 <footer>Circuit Remix — MIT. Sin código de Novation.</footer></main></body></html>

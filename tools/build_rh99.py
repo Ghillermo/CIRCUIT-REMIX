@@ -20,6 +20,21 @@ NAME = "RH99"
 def build(name=NAME, **kw):
     with rhbuild.options(ledslim=True, raminit=True):
         b = build_rh98.build(name, **kw)
+        if rhbuild.OPT.get("patrest"):                                  # (RH108) its LED head before ledslim too
+            import patrest
+            b.add("patrest", patrest)
+        if rhbuild.OPT.get("blackbox"):                                 # (RH106) its LED head before ledslim, which flattens it
+            import blackbox
+            b.add("blackbox", blackbox)
+        if rhbuild.OPT.get("mixsolo"):                                  # (RH116) solo / flip on pad 16 of the Mixer: its LED head before gmview's
+            import mixsolo                                              # (whose view draws over pad 16) and ledslim
+            b.add("mixsolo", mixsolo)
+        if rhbuild.OPT.get("gmview"):                                   # (RH112) the macro view: its LED head before ledslim too
+            import gmview
+            b.add("gmview", gmview)
+        if rhbuild.OPT.get("srloop"):                                   # (RH115) Sample Rec -> a track's loop: the outermost button head, its LED head
+            import srloop                                               # before ledslim too
+            b.add("srloop", srloop)
         b.add("ledslim", ledslim)
     return b
 

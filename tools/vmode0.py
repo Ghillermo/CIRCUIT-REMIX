@@ -84,10 +84,24 @@ def items(mixg, part):
     return [("label", "vmx2"), "movep y:<<$ffffd0,b", "asl #5,b,b", f"add #>${S.TRK_BUF:x},b", "move b1,r3", f"move #>${UG:x},r1",
             "move #$40,n3",
             "do #$8,${vx_l:x}",
-            "move x:(r1)+,y1", "move y1,a", "tst a", ("bcc", "eq", "vx_n"),
+            "move x:(r1)+,y1"] + ([
+            # (RH118, OPT polygain) no unison gain: MF + t = 1 + 2 n (poly0's MIXG, n = the sounding slots): 3 -> 0.82, 4 -> 0.71
+            f"move x:(r1-${UG + 1 - _mf():x}),b", "move y1,a", "tst a", ("bcc", "ne", "vx_go"),
+            "cmp #$7,b", ("bcc", "lt", "vx_n"), f"move #>${UNI_GAIN[3]:x},y1", ("bcc", "eq", "vx_go"), f"move #>${UNI_GAIN[4]:x},y1",
+            ("label", "vx_go")] if _gain() else ["move y1,a", "tst a", ("bcc", "eq", "vx_n")]) + [
             "move r3,r0", "do #$20,${vx_s:x}", "move y:(r0),x0", "mpy x0,y1,a", "move a,y:(r0)+", ("label", "vx_s"),
             ("label", "vx_n"), "move (r3)+n3", ("label", "vx_l"),
             "rts"]
+
+
+def _mf():
+    import poly0
+    return poly0.MF
+
+
+def _gain():
+    import rhbuild
+    return bool(rhbuild.OPT.get("polygain"))
 
 
 def _ftr():
@@ -97,7 +111,7 @@ def _ftr():
 
 O_AT, O_END = 0x1FED, 0x2000                                          # free P (RH80's map): VMO before RD20's test segment,
 X_AT, X_END = 0x3AED, 0x3B00                                          # VMX before granchain's env,
-X2_AT, X2_END = 0x39CE, 0x39ED                                        # VMX2 before fm8c0's ex2
+X2_AT, X2_END = 0x39CE, 0x39ED                                        # VMX2 before fm8c0's ex2 (RH113-RH117: drybus' M_Z at $39E4)
 
 
 def pieces(at, mixg, n_end=END):

@@ -26,6 +26,44 @@ KEYV = 0x5D7B95
 BUS1, BUS2 = 0x4AD8, 0x4B18
 GAINS, SAMPLES = 0xDE, 0x304F0
 REGS = ("a0", "a1", "a2", "b0", "b1", "b2", "x0", "x1", "y0", "y1", "r1", "r2", "r3", "r5", "n2", "n3", "n5")
+# (RH113, OPT fxmute) the FX sequencer's mute step: the master bus $4B18 (after the Grid FX and the looper, before the compressor) to 0, a fade of
+# one block (32 frames) at each edge.  X:MT = the target the ARM writes (0 = heard, else muted), X:MK = where it stands (0 / not); both 0 after
+# the start-up clear = heard, the block untouched (bit-exact).  DRY2's exit (jsr drest; jmp $1A26) -> jmp MUTE, which ends with them.  In the
+# last free runs of P: MUTE ($2A9E, 18), M_U ($36C4, 8), M_R ($3F44, 12), M_Z ($39E4, 5), M_S / M_X (the unused vectors $30.., 8).
+MT, MK = 0x518A, 0x518B
+MUTE_AT, MU_AT, MR_AT, MZ_AT, MS_AT = 0x2A9E, 0x36C4, 0x3F44, 0x39E4, 0x30
+MZ2_AT = 0x288B                                         # (RH118, OPT polygain) M_Z here (5 free words): vmode0's VMX2 takes $39E4
+M_STEP = 0x040000                                       # 32 x $040000 = $800000: a block from 1 to 0 or back
+
+
+def fxmute():
+    import rhbuild
+    return bool(rhbuild.OPT.get("fxmute"))
+
+
+def mz_at():
+    import rhbuild
+    return MZ2_AT if rhbuild.OPT.get("polygain") else MZ_AT
+
+
+def mute_segs(drest):
+    """-> [(at, words)]: the mute's pieces (drest = DRY2's register restore)"""
+    import core0 as C0
+    mz = mz_at()
+    mx = MS_AT + 4
+    p1 = [("label", "mute"), f"move x:>${MT:x},a", f"move x:>${MK:x},b", f"move #>${BUS2:x},r0", "tst a", ("jcc", "eq", MU_AT),
+          "tst b", ("jcc", "ne", mz), "move #>$7FFFFF,a", f"move #>${(-M_STEP) & 0xFFFFFF:x},x1", ("jmp", MR_AT)]
+    p2 = ["tst b", ("jcc", "eq", mx), "clr a", f"move #>${M_STEP:x},x1", ("jmp", MR_AT)]
+    p3 = ["do #$20,${m_e:x}", "add x1,a", "move a,y0", "move x:(r0),x0", "mpy y0,x0,b", "move b,x:(r0)+", "move x:(r0),x0", "mpy y0,x0,b",
+          "move b,x:(r0)+", ("label", "m_e"), ("jmp", MS_AT)]
+    p4 = ["clr a", "rep #$40", "move a,x:(r0)+", ("jmp", mx)]
+    p5 = [f"move x:>${MT:x},a", f"move a,x:>${MK:x}", ("jsr", drest), ("jmp", OLD2)]
+    out = []
+    for at, items, room in ((MUTE_AT, p1, 18), (MU_AT, p2, 12), (MR_AT, p3, 12), (mz, p4, 9 if mz == MZ_AT else 5), (MS_AT, p5, 14)):
+        w, _ = C0.asm_at(items, at)
+        assert len(w) <= room, (hex(at), len(w))
+        out.append((at, w))
+    return out
 
 
 assert SAVE + 1 + len(REGS) <= FT and DBUF + 64 <= SAVE
@@ -66,7 +104,7 @@ def build():
     d2 = [("label", "dry2"), ("jsr", "dsave"), *key, ("jcc", "ne", "d2_r"),
           f"move #>${BUS2:x},r0", f"move #>${DBUF:x},r1", "nop",
           "do #$40,${d2_se:x}", "move x:(r0),a", "move x:(r1)+,x0", "add x0,a", "move a,x:(r0)+", ("label", "d2_se"),
-          ("label", "d2_r")] + ([("jsr", "loop")] if looper() else []) + [("jsr", "drest"), ("jmp", OLD2)]
+          ("label", "d2_r")] + ([("jsr", "loop")] if looper() else []) + ([("jmp", MUTE_AT)] if fxmute() else [("jsr", "drest"), ("jmp", OLD2)])
     lp = []
     if looper():
         import looper0
@@ -109,6 +147,8 @@ def segs():
     w, lab = build()
     import rhbuild
     out = [(AT, w), (HOOK1, [0x0BF080, lab["dry1"]]), (HOOK2, [0x0BF080, lab["dry2"]])]
+    if fxmute():
+        out += mute_segs(lab["drest"])
     if rhbuild.OPT.get("xclr"):
         out.append((CLR_AT, [0x0BF080, lab["xclr"], 0x000000, 0x000000]))
     return out

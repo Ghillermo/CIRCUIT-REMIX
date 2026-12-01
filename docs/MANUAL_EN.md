@@ -1,8 +1,8 @@
-# Circuit Remix Alpha 0.15 — manual
+# Circuit Remix Alpha 0.17 — manual
 
 [Español](MANUAL.md) · [illustrated version](manual/en.html)
 
-> ⚠️ **Alpha 0.16 is experimental:** the FX sequencer and the looper (Alpha 0.13) have been tried on the device; most other things since Alpha 0.04 mostly in emulation. **Back up your SD card.**
+> ⚠️ **Alpha 0.17 is experimental:** the FX sequencer and the looper (Alpha 0.13) have been tried on the device; most other things since Alpha 0.04 mostly in emulation. **Back up your SD card.**
 
 Circuit Remix on the Circuit Rhythm (firmware 2.0.1, build 5706), view by view.
 
@@ -51,6 +51,7 @@ Circuit Remix on the Circuit Rhythm (firmware 2.0.1, build 5706), view by view.
 - [5.1 Mixer](#mixer)
 - [5.2 FX and Sidechain](#fx)
 - [5.3 Grid FX: the FX sequencer and the looper](#gridfx)
+- [5.4 Global macro view](#global)
 
 **6. Projects and settings**
 
@@ -118,6 +119,8 @@ Each knob page of a track has its own colour, the same on its knobs and on its p
 
 **Back to the official firmware:** hold **Sample Rec + Samples + Note** while powering on (Novation's bootloader mode) and send the official one with the app's Firmware tab ("Official") or with Novation Components. Always back up your SD card.
 
+*(Alpha 0.17)*: **black box.** If the device hangs or faults, it restarts by itself and keeps a record (kept across a restart, not a power-off); **Save flashes red** until you read it with the app (button **Black box…**) and clear it. It tells what happened: send it when you report a problem.
+
 ## 1. In any view
 
 <a id="transporte"></a>
@@ -162,6 +165,12 @@ The count-in isn't saved: at power-on it goes back to "no count-in".
 
 Pressing the button without holding selects the track, as in the original. From the Mixer, Clear + track does the original's. The arpeggiator is switched on in [Pattern Settings](#patternsettings) (Shift + pad 25).
 
+*(Alpha 0.17)*:
+- **Clear + Duplicate in a track view** (no Shift) = asks (Duplicate flashes white for a few seconds); **again = the pattern you see goes back to how it is saved on the card** (the loaded project). Save red when it can't: the project not saved, a save under way. The extra lanes and the matrix's destinations do not come back.
+- **Clear + track button** = the engine's sound (VA, FM, granular) as the project was loaded or saved; a patch loaded later replaces it.
+- **The sample arpeggiator** plays on time the hits that fall between micro steps (at 1/16, 1/8 or 1/4 with a faster arpeggio) and keeps playing while the track is muted.
+- **Hold a step and play a note on a MIDI keyboard** on the track's channel: the note goes into the step, as a Note view key does.
+
 <a id="menu"></a>
 ### 2.2 The track menu
 
@@ -188,6 +197,8 @@ The other pads dark. Bright = the page shown.
 - Up to Alpha 0.11 the menu was: 1 stock, 2 Stock+, 3 Granular, 4 Synth, 5 Envelope, 6 Matrix, 7 Sequenceable, 8 Project init, 16 Non-sequenceable.
 
 *(Alpha 0.13)*: with the FM, the menu's **row 3** = operators 1-8. The sticky menu no longer closes when you pick a page, nor with Shift, Clear or Duplicate.
+
+*(Alpha 0.17)*: **Clear held + a page pad** (2, 3, 5 on a granular / VA / FM track, or 10, Stock+) = that page's knobs to their default values.
 
 <a id="stockplus"></a>
 ### 2.3 Stock+ page
@@ -224,6 +235,8 @@ The Stock+ page is per track and stays until power-off *(since Alpha 0.01; K5-K8
 - **Filter type** (Shift + K6): with **24 dB** its filter runs twice; with **comb** its filters open and a comb plays, tuned by the track's low-pass knob (plus the follow; on the synth, plus envelope → filter), with the resonance as feedback.
 - K7's LED is in the type's colour, as bright as the amount; with Shift, fully. Clear + K7: off and soft.
 - The waveshaper is saved with the project and goes along with Clear + the track's button and Duplicate.
+
+*(Alpha 0.17)*: on the granular and the synth, **the waveshaper's fold is limited by the note**: less aliasing on high notes.
 
 <a id="granular"></a>
 ### 2.4 Granular page
@@ -332,9 +345,9 @@ Both stay until you pick another page or change the track's engine.
 | **9-16** | the operator 1-8 to edit (carriers green, modulators blue, the chosen one bright; those the algorithm does not use, off) |
 | **3** | the pitch envelope (lavender) |
 | **7** *(Alpha 0.16)* | **the algorithm map** on pads 9-32: a tap = latched (another tap removes it), held = while held ([below](#fm)) |
-| **Shift + 7** | the 56 algorithms on pads 9-32, in three pages with ▼ / ▲ (the 4-operator ones green, the 8-operator ones amber, the DX7's white); one pressed = that algorithm (up to Alpha 0.15: pad 7 held) |
 | **Clear + 7** | a playable voicing of the algorithm (every ratio 1) |
-| **8 held** | the 24 starting instruments (in their family's colour); one pressed = loaded |
+| **8 held** *(Alpha 0.17)* | the 56 algorithms on pads 9-32, in three pages with ▼ / ▲ (the 4-operator ones green, the 8-operator ones amber, the DX7's white); one pressed = that algorithm (Alpha 0.16: Shift + pad 7; up to 0.15: pad 7 held) |
+| **Shift + 8** *(Alpha 0.17)* | the 24 starting instruments (in their family's colour); one pressed = loaded (up to Alpha 0.16: pad 8 held) |
 | **24** *(Alpha 0.16)* | closes the page (up to Alpha 0.15: a tap on pad 7) |
 
 **The knobs** (on the FM page and on the Synth page of a track with FM: menu, pad 2 = the operator, pad 3 = the pitch envelope):
@@ -388,6 +401,10 @@ With the pitch envelope: K1 transpose, K3 noise, K4 its operator, K5-K8 R1-R4 (S
 - With 3 or 4 voices in unison the level drops (0.82 / 0.71) so it does not clip.
 - A track that never picked a mode sounds as up to Alpha 0.11.
 - **Saved with the project on the card** *(Alpha 0.12)* (not in the S builds).
+
+*(Alpha 0.17)*:
+- **Voice limiter:** when the sound processor runs out of time (many FM voices or VA at 2×), a released voice fades out quickly (VA first, the quietest), or in unison / a latched chord the oldest one; the track keeps fewer voices until there is room again (checked every 2 s). A single note is never cut.
+- **Louder chords:** a poly track's level follows the voices sounding.
 
 <a id="envolvente"></a>
 ### 2.9 Envelope page
@@ -446,6 +463,8 @@ The menu's pad 8 also brings the matrix and the Non-sequenceable page back to fa
 
 *(Alpha 0.16)*: **extra automation lanes**: recording a knob with no free lane of the original takes a lane of its own (one value a step; between two steps with a value the parameter moves in a straight line). Up to 92 in all. Saved with the project in the pack's patch bank (not on the internal pack nor in the S builds). A VA's Synth / OSC pages now record on any track (up to Alpha 0.15, on track 3 only).
 
+*(Alpha 0.17)*: **Duplicate held + a knob** of one of our pages (Stock+, Granular, OSC, Envelope…) = that knob takes an automation lane (its own or the highest free one) without recording anything; the knob moves too.
+
 <a id="entrada"></a>
 ### 2.11 Line input and stereo link
 
@@ -482,6 +501,8 @@ Both are saved with the project.
 **The editor:** the 32 pads are two piano octaves from the tonic (row 4 = the white keys of the lower octave, pad 25 = the tonic; row 3 = its black keys; rows 2 / 1 = the upper octave). Each key switches its degree on or off (7 at most); the highest is the **period**: the next iteration's tonic (the octave or another, up to 24 semitones). Tonic white, degrees green, period blue.
 
 When the editor closes, the keyboard plays the scale: one iteration per row (two if it has 4 notes or fewer); ▲ / ▼ move a row. With no keys, the original piano returns. Saved with the project.
+
+*(Alpha 0.17)*: in the scale editor (expanded Note view, Shift + Note), **pad 8 = Jankó keyboard** on / off (magenta / dim): rows of whole tones, the one above a semitone lower; saved with the track's scale.
 
 ## 3. Steps and pattern
 
@@ -610,6 +631,8 @@ Shift + these pads, as the original. Very short loops play at their own length (
 
 **Copying a sample** (transport stopped): Duplicate + a slot with a sample (blinks yellow); Duplicate + slot B (in this pack or, after loading another, in that one): green ~1.5 s and B plays at once. If B has a sample, it blinks white and Duplicate + B again within ~5 s overwrites it. Red = it couldn't (memory full, device busy or the internal pack).
 
+*(Alpha 0.17)*: **from the recording to a track's loop:** in Sample Rec, **Duplicate + track button** = that track gets the next take (its button flashes yellow; Clear = none). When the recording ends, **the pattern being edited on that track is replaced** by one step that plays the sample one-shot, with Fixed Recording's length (or the take's measured one).
+
 <a id="patches"></a>
 ### 4.3 Pack patches and starters
 
@@ -631,6 +654,8 @@ An empty slot of the pack first shows an example patch until you save over it. *
 
 *(Alpha 0.16)*: with the pack's list open (pad 8 held), **Duplicate + an empty slot** = saves the track's sound there at once (green; red when it can't: internal pack or a sample / input track). With a slot chosen first (A), Duplicate + empty still moves / copies A.
 
+*(Alpha 0.17)*: **listen:** while you hold a patch or a starter in the list, the track plays its C (note 60); it stops when you let go. An FM patch sounds about 120 ms after the press (the time it takes to reach the sound processor whole).
+
 ## 5. Mix and effects
 
 <a id="mixer"></a>
@@ -650,6 +675,11 @@ Pad 9 without Shift is still the original's Mute Recall. Cue mode isn't saved.
 
 The Grid FX view (Shift + Mixer): see [Grid FX](#gridfx) *(Alpha 0.13)*. Slots latched with pad 16 show bright, as in the original.
 
+*(Alpha 0.17)*:
+- **Solo:** hold **pad 16** and tap track pads = only those tracks; a tap on pad 16 = the mutes from before (lime: flip mode). Peach.
+- **Cue mode:** the metronome's click plays only on the right (the cue).
+- The [global macro view](#global): Mixer + Patterns.
+
 <a id="fx"></a>
 ### 5.2 FX and Sidechain
 
@@ -668,6 +698,8 @@ The Grid FX view (Shift + Mixer): see [Grid FX](#gridfx) *(Alpha 0.13)*. Slots l
 | Sidechain | **Clear + knob** | K1-K4: its preset's value; K6-K8: the factory one; K5: the original threshold |
 
 With Shift, each knob's brightness shows its value. Reverb, delay and sidechain are saved with the project; resonance and the compressor belong to the device. The compressor is only heard when switched on (Advanced Setup).
+
+*(Alpha 0.17)*: in the FX view, **Shift + pad 25** = the master filter to the centre (off) and again back to where it was (red with Shift); moving it turns it on again from there.
 
 <a id="gridfx"></a>
 ### 5.3 Grid FX: the FX sequencer and the looper
@@ -700,6 +732,45 @@ With Shift, each knob's brightness shows its value. Reverb, delay and sidechain 
 - **Shift + K8** = N: ½, 1, 2 or 4 bars (a quarter turn per step; K8 yellow, orange, red-orange or salmon). **Clear + pad 11-14** = empty.
 - LEDs: 9 / 10 dim red, bright red recording, amber armed; 11-14 dark empty, dim amber with audio, medium the chosen one, bright playing.
 - Up to ≈ 6.7 s per loop, stereo. Loops aren't saved.
+
+*(Alpha 0.17)*:
+- **Silent step:** in the FX track's sample view, **Clear + an empty step** = a grey step that silences the master while it lasts.
+- **Digitiser held:** **K4** = a delay throw while it is on; **K5** = an envelope of its amount (right falls to clean, left grows from clean; further from the centre, slower).
+- **PGM-seq track** (Sample mode, selector, **pad 22**, light orange): the track does not sound; each note goes out as a **Program Change** on its MIDI channel with the number = the step's sample (with PGM Tx on in Setup).
+
+<a id="global"></a>
+### 5.4 Global macro view
+
+*How to get there:* hold Mixer and press Patterns (or the other way round)
+
+★ *(Alpha 0.17)* (as CIRCUIT-HACKS): **one knob moves the same thing on several tracks at once.** Mixer and Patterns white while the view is open.
+
+**Page 1** (on opening): turn a knob Kn to pick it; the pads say what it moves:
+
+| Pads | Row | What the picked knob moves on track n |
+|---|---|---|
+| 1-8 | 1 | the track's knob n (what its own knob n does) |
+| 9-16 | 2 | its Mixer level |
+| 17-24 | 3 | its reverb send |
+| 25-32 | 4 | its delay send |
+
+- A tap on a pad = that track on / off for the picked knob (bright = linked, in the track's colour).
+- The knobs: their first linked track's colour (the picked one bright); the picked one with no links, dim white.
+- **Saved with the project.**
+
+**Page 2** (**Octave ▲**; **Octave ▼** goes back to page 1; the one leading to the other page lights white): a grid. **Column n = knob Kn = track n**:
+
+| Pads | Row | What Kn moves on track n |
+|---|---|---|
+| 1-8 | 1 | the low-pass (its K7) |
+| 9-16 | 2 | the pan |
+| 17-24 | 3 | the slope (its K4) |
+| 25-32 | 4 | the distortion (its K5) |
+
+- A pad lit (the track's colour; dim = off) = that knob moves that parameter; a tap toggles it. A knob moves every lit row of its column.
+- The grid is not saved with the project: it starts empty at power-on.
+
+**Close:** Mixer and Patterns again, Mixer or Patterns alone, or any other button (Record, Play, Shift and Clear keep it open). Holding the second button half a second or more = open only while you hold it.
 
 ## 6. Projects and settings
 
@@ -783,6 +854,7 @@ The new knobs move the original's parameters with their usual MIDI (Circuit Rhyt
 | **Arrhythmia modules** | proof of concept: its `.mod` files over USB from the card app; Shift + Sample Rec stops | [A.3 Arrhythmia modules (proof of concept)](#modulos) | Alpha 0.11 |
 | **Automation view** | steps with knob automation in yellow, and listening to them; Velocity + Shift, or Velocity again (latched) | [3.1 Velocity and Micro Step](#velocity) | Alpha 0.09 |
 | **Bitcrush** | Stock+, Shift + K7 | [2.3 Stock+ page](#stockplus) | Alpha 0.02 |
+| **Black box** | a crash record the app reads; Save flashes red | [0.3 Install and go back to the original](#instalar) | Alpha 0.17 |
 | **Clear a step's automation** | Clear + step in Velocity | [3.1 Velocity and Micro Step](#velocity) | Alpha 0.09 |
 | **Compressor threshold** | Sidechain view K5 | [5.2 FX and Sidechain](#fx) | Alpha 0.01 |
 | **Copy projects** | Duplicate + A, Duplicate + B in Projects, also to another pack | [6.1 Projects and Packs](#projects) | Alpha 0.0 |
@@ -811,9 +883,11 @@ The new knobs move the original's parameters with their usual MIDI (Circuit Rhyt
 | **FX sequencer** | a track plays the Grid FX; Sample mode, selector, pad 21 | [5.3 Grid FX: the FX sequencer and the looper](#gridfx) | Alpha 0.13 |
 | **Gate by press** | the hit lasts as long as the pad is held; Micro Step, pad 32 | [3.1 Velocity and Micro Step](#velocity) | Alpha 0.04 |
 | **General MIDI** | the tracks on channel 10 with their GM note; Setup, pad 22 | [6.2 Setup and Advanced Setup](#setup) | Alpha 0.04 |
+| **Global macro view** | one knob moves the same thing on several tracks; page 2 with Octave ▲; Mixer + Patterns | [5.4 Global macro view](#global) | Alpha 0.17 |
 | **Granular** | the granular engine on up to 4 tracks; Sample mode, selector, pad 23; menu pad 2 | [2.4 Granular page](#granular) | Alpha 0.04 |
 | **Grid FX sends** | how much of each track goes through the Grid FX; the FX track's K1-K8 | [5.3 Grid FX: the FX sequencer and the looper](#gridfx) | Alpha 0.13 |
 | **Input gain** | 0 to +24 dB on the line input; Advanced Setup, K3 | [6.2 Setup and Advanced Setup](#setup) | Alpha 0.16 |
+| **Jankó keyboard** | scale editor, pad 8 | [2.12 Note view](#note) | Alpha 0.17 |
 | **Knob hold** | a knob keeps moving its own parameter when the view changes; Setup, pad 23 | [6.2 Setup and Advanced Setup](#setup) | Alpha 0.16 |
 | **Latch** | a chord that follows every note; Shift + key in the Note view | [2.12 Note view](#note) | Alpha 0.12 |
 | **Level to 100 / 0** | Shift + knob on the Mixer's levels | [5.1 Mixer](#mixer) | Alpha 0.0 |
@@ -821,8 +895,10 @@ The new knobs move the original's parameters with their usual MIDI (Circuit Rhyt
 | **Loop de-clicker** | a crossfade at the loop point; Sample mode pad 19, Sample Rec pad 23 | [4.1 Sample mode](#samplemode) | Alpha 0.04 |
 | **Looper** | 4 loops recorded from the input or the mix; Grid FX view, pads 9-14 | [5.3 Grid FX: the FX sequencer and the looper](#gridfx) | Alpha 0.13 |
 | **Master compressor** | threshold, soft clip, attack and release in the Sidechain view | [5.2 FX and Sidechain](#fx) | Alpha 0.0 |
+| **Master filter bypass** | FX view, Shift + pad 25 | [5.2 FX and Sidechain](#fx) | Alpha 0.17 |
 | **Master resonance** | Shift + ▲ / ▼ in the FX view | [5.2 FX and Sidechain](#fx) | Alpha 0.0 |
 | **Metronome** | four states with Shift + Clear | [1.1 Transport, metronome and quantize](#transporte) | Alpha 0.0 |
+| **Mixer solo** | pad 16 held + track pads | [5.1 Mixer](#mixer) | Alpha 0.17 |
 | **Modulation matrix** | 8 sources per track to 32 destinations; menu, pad 6 | [2.10 Matrix, Sequenceable and Non-sequenceable](#matriz) | Alpha 0.10 |
 | **Mute at the bar** | Shift + track pad in the Mixer | [5.1 Mixer](#mixer) | Alpha 0.0 |
 | **Non-sequenceable** | 8 knobs that are never recorded; menu, Shift + pad 1 | [2.10 Matrix, Sequenceable and Non-sequenceable](#matriz) | Alpha 0.10 |
@@ -831,18 +907,23 @@ The new knobs move the original's parameters with their usual MIDI (Circuit Rhyt
 | **OSC 1 sub and noise** | a sub an octave down and noise, with OSC 2 at rest; OSC 1, K5 / K6 / K8 | [2.5 OSC 1 / OSC 2 pages (the VA)](#sinte) | Alpha 0.16 |
 | **Own scale** | a scale per track; Shift in the Note view | [2.12 Note view](#note) | Alpha 0.0 |
 | **Pack patches** | 64 synth and granular patches per pack; Sample mode, pad 8 held | [4.3 Pack patches and starters](#patches) | Alpha 0.13 |
+| **Patch preview** | holding a patch in the list plays it | [4.3 Pack patches and starters](#patches) | Alpha 0.17 |
 | **Pattern Mutate** | random pattern lists per track (mefisme's design); Shift + Duplicate | [3.4 Pattern Mutate](#mutate) | Alpha 0.13 |
 | **Per-step dynamics** | random velocity and delay within the step; probability row 3 | [3.2 Pattern Settings and probability](#patternsettings) | Alpha 0.0 |
 | **Per-step frequency** | the step plays on the last of every n passes | [3.2 Pattern Settings and probability](#patternsettings) | Alpha 0.0 |
+| **PGM-seq track** | its notes go out as Program Change; Sample mode, selector, pad 22 | [5.3 Grid FX: the FX sequencer and the looper](#gridfx) | Alpha 0.17 |
 | **Pitch envelope** | Stock+, K1 / K2 | [2.3 Stock+ page](#stockplus) | Alpha 0.01 |
 | **Pitch LFO** | Stock+, K3 / K4; free or synced | [2.3 Stock+ page](#stockplus) | Alpha 0.01 |
 | **Polyphony** | up to 4 synth voices (VA or FM); Sample mode, a tap on pad 16 | [2.8 Voice: modes, polyphony and unison](#voces) | Alpha 0.12 |
 | **Program Change** | listen and send channels; Setup, pads 29 / 30 | [6.2 Setup and Advanced Setup](#setup) | Alpha 0.0 |
 | **Project init** | the track's voice as loaded or saved; menu, pad 16 (red; up to 0.11, pad 8) | [2.2 The track menu](#menu) | Alpha 0.09 |
 | **Project's sound on the card** | the FM, the voice modes and the VA's values with the project, in the patch bank | [A.1 What is saved and where](#guardado) | Alpha 0.12 |
+| **Project's sound with Clear** | Clear + track button = the engine's sound as loaded or saved | [2.1 The track button](#pista) | Alpha 0.17 |
 | **Quantize** | Shift + Play while playing | [1.1 Transport, metronome and quantize](#transporte) | Alpha 0.0 |
 | **Ramps** | yellow step held + another step, in the automation view | [3.1 Velocity and Micro Step](#velocity) | Alpha 0.10 |
+| **Recording to a track's loop** | Sample Rec, Duplicate + track button | [4.2 Sample Rec](#samplerec) | Alpha 0.17 |
 | **Repeat the scene** | the current scene 1-8 times; Mixer, Shift + pads 9-16 | [5.1 Mixer](#mixer) | Alpha 0.0 |
+| **Restore the pattern** | the pattern as it is on the card; Clear + Duplicate twice in a track view | [2.1 The track button](#pista) | Alpha 0.17 |
 | **Retrigger de-click** | no click when a sample retriggers; Sample mode, pad 19 | [4.1 Sample mode](#samplemode) | Alpha 0.12 |
 | **Ring mod** | Stock+, K5 (Shift: the frequency) | [2.3 Stock+ page](#stockplus) | Alpha 0.02 |
 | **Rule chains** | patterns chained "n times A, then B" | [3.3 Patterns: chains](#patterns) | Alpha 0.0 |
@@ -852,6 +933,7 @@ The new knobs move the original's parameters with their usual MIDI (Circuit Rhyt
 | **Scan** | moves each note's or the loop's start; Stock+, K8 | [2.3 Stock+ page](#stockplus) | Alpha 0.02 |
 | **Sequenceable** | the 8 automation lanes with their own destination; menu, pad 1 | [2.10 Matrix, Sequenceable and Non-sequenceable](#matriz) | Alpha 0.10 |
 | **Sidechain on the knobs** | Sidechain view K1-K4 | [5.2 FX and Sidechain](#fx) | Alpha 0.0 |
+| **Silent step** | Clear + empty step on the FX track | [5.3 Grid FX: the FX sequencer and the looper](#gridfx) | Alpha 0.17 |
 | **Snapshot** | the moved knobs into a step; Record held + step | [3.1 Velocity and Micro Step](#velocity) | Alpha 0.09 |
 | **Start and length on the granular** | the original's start adds to the position, the length narrows the zone | [2.4 Granular page](#granular) | Alpha 0.09 |
 | **Starters** | starting sounds per engine; Sample mode, engine pad held | [4.3 Pack patches and starters](#patches) | Alpha 0.13 |
@@ -869,5 +951,6 @@ The new knobs move the original's parameters with their usual MIDI (Circuit Rhyt
 | **Velocity curve** | Advanced Setup, K1 | [6.2 Setup and Advanced Setup](#setup) | Alpha 0.10 |
 | **Velocity marks** | on a marked step the parameters go back to Project init (up to 0.08, to the knob); Shift + step | [3.1 Velocity and Micro Step](#velocity) | Alpha 0.04 |
 | **Visual metronome** | Clear flashes orange on each click with the click's level at 0 (Tempo / Swing K5) | [1.1 Transport, metronome and quantize](#transporte) | Alpha 0.08 |
+| **Voice limiter** | turns voices off when the sound processor can't keep up | [2.8 Voice: modes, polyphony and unison](#voces) | Alpha 0.17 |
 | **Voice modes** | retrigger, legato, glide, unisons and poly; Sample mode, pad 16 held | [2.8 Voice: modes, polyphony and unison](#voces) | Alpha 0.12 |
 | **Waveshaper** | soft, hard, fold or bitcrush on the granular and the synth; Stock+, K7 (Shift: the type) | [2.3 Stock+ page](#stockplus) | Alpha 0.07 |

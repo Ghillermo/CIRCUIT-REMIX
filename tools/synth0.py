@@ -619,6 +619,9 @@ def segs(entry, env2=False, sp=False, sl=False):
     if rhbuild.OPT.get("ingain"):                                    # (RH101) tools/ingain.py: the input stage's asl #4 (two words)
         import ingain
         out += ingain.segs()
+    if rhbuild.OPT.get("cueclk"):                                    # (RH130) tools/cueclk.py: the click on the cue side
+        import cueclk
+        out += cueclk.segs()
     if "vm" in labels:                                               # (RH80) tools/vmode0.py's pieces
         import poly0
         import vmode0

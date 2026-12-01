@@ -14,7 +14,7 @@ import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = "Alpha 0.15"
+VERSION = "Alpha 0.17"
 OUT = ROOT / "public" / "docs" if (ROOT / "public").is_dir() else ROOT / "docs"     # (the development tree / the public one)
 
 # ---------------------------------------------------------------------------------------------------- colours (the LEDs' RGB, docs/INTERFAZ.md)
@@ -93,6 +93,8 @@ def view(vid, part, es, en, figs=()):
     V.append(dict(id=vid, part=part, es=es, en=en, figs=list(figs)))
 
 
+A17 = "*(Alpha 0.17)*"
+A17_EN = "*(Alpha 0.17)*"
 A16 = "*(Alpha 0.16)*"
 A16_EN = "*(Alpha 0.16)*"
 A15 = "*(Alpha 0.15)*"
@@ -575,9 +577,9 @@ view("fm", "2", ("FM de 8 operadores", "Sample mode, selector (pad 8), pad 24 (p
 | **9-16** | el operador 1-8 a editar (portadores verde, moduladores azul, el elegido brillante; los que el algoritmo no usa, apagados) |
 | **3** | la envolvente de pitch (lavanda) |
 | **7** {A16} | **el mapa del algoritmo** en los pads 9-32: un toque = fijo (otro toque lo quita), mantenido = mientras se mantiene ([abajo](#fm)) |
-| **Shift + 7** | los 56 algoritmos en los pads 9-32, en tres páginas con ▼ / ▲ (los de 4 operadores verdes, los de 8 ámbar, los del DX7 blancos); uno pulsado = ese algoritmo (hasta Alpha 0.15: el pad 7 mantenido) |
 | **Clear + 7** | una voz tocable del algoritmo (todos los ratios a 1) |
-| **8 mantenido** | los 24 instrumentos de partida (en el color de su familia); uno pulsado = cargado |
+| **8 mantenido** {A17} | los 56 algoritmos en los pads 9-32, en tres páginas con ▼ / ▲ (los de 4 operadores verdes, los de 8 ámbar, los del DX7 blancos); uno pulsado = ese algoritmo (Alpha 0.16: Shift + pad 7; hasta 0.15: el pad 7 mantenido) |
+| **Shift + 8** {A17} | los 24 instrumentos de partida (en el color de su familia); uno pulsado = cargado (hasta Alpha 0.16: el pad 8 mantenido) |
 | **24** {A16} | cierra la página (hasta Alpha 0.15: un toque al pad 7) |
 
 **Los knobs** (en la página FM y en la página Sinte de una pista con FM: menú, pad 2 = el operador, pad 3 = la envolvente de pitch):
@@ -605,9 +607,9 @@ Con la envolvente de pitch: K1 transposición, K3 ruido, K4 su operador, K5-K8 R
 | **9-16** | the operator 1-8 to edit (carriers green, modulators blue, the chosen one bright; those the algorithm does not use, off) |
 | **3** | the pitch envelope (lavender) |
 | **7** {A16_EN} | **the algorithm map** on pads 9-32: a tap = latched (another tap removes it), held = while held ([below](#fm)) |
-| **Shift + 7** | the 56 algorithms on pads 9-32, in three pages with ▼ / ▲ (the 4-operator ones green, the 8-operator ones amber, the DX7's white); one pressed = that algorithm (up to Alpha 0.15: pad 7 held) |
 | **Clear + 7** | a playable voicing of the algorithm (every ratio 1) |
-| **8 held** | the 24 starting instruments (in their family's colour); one pressed = loaded |
+| **8 held** {A17_EN} | the 56 algorithms on pads 9-32, in three pages with ▼ / ▲ (the 4-operator ones green, the 8-operator ones amber, the DX7's white); one pressed = that algorithm (Alpha 0.16: Shift + pad 7; up to 0.15: pad 7 held) |
+| **Shift + 8** {A17_EN} | the 24 starting instruments (in their family's colour); one pressed = loaded (up to Alpha 0.16: pad 8 held) |
 | **24** {A16_EN} | closes the page (up to Alpha 0.15: a tap on pad 7) |
 
 **The knobs** (on the FM page and on the Synth page of a track with FM: menu, pad 2 = the operator, pad 3 = the pitch envelope):
@@ -1442,16 +1444,177 @@ GLOSSARY = [
     ("Envíos de FX en los knobs", "FX sends on the knobs", "▼ / ▲ en la vista FX", "▼ / ▲ in the FX view", "fx", "0.0"),
 ]
 
+
+# ===== Alpha 0.17 (RH105-RH134)
+view("global", "5", ("Vista de macros global", "mantén Mixer y pulsa Patterns (o al revés)", f"""
+★ {A17} (como CIRCUIT-HACKS): **un knob mueve a la vez lo mismo en varias pistas.** Mixer y Patterns en blanco mientras la vista está abierta.
+
+**Página 1** (al abrir): gira un knob Kn para elegirlo; los pads dicen qué mueve:
+
+| Pads | Fila | Qué mueve el knob elegido en la pista n |
+|---|---|---|
+| 1-8 | 1 | el knob n de la pista (lo que hace su propio knob n) |
+| 9-16 | 2 | su nivel del Mixer |
+| 17-24 | 3 | su envío a la reverb |
+| 25-32 | 4 | su envío al delay |
+
+- Un toque en un pad = esa pista sí / no para el knob elegido (brillante = enlazada, en el color de la pista).
+- Los knobs: el color de su primera pista enlazada (brillante el elegido); el elegido sin enlaces, blanco tenue.
+- **Se guarda con el proyecto.**
+
+**Página 2** (**Octave ▲**; **Octave ▼** vuelve a la página 1; se enciende en blanco el que lleva a la otra): una rejilla. **La columna n = el knob Kn = la pista n**:
+
+| Pads | Fila | Qué mueve Kn en la pista n |
+|---|---|---|
+| 1-8 | 1 | el paso bajo (su K7) |
+| 9-16 | 2 | el panorama |
+| 17-24 | 3 | el slope (su K4) |
+| 25-32 | 4 | la distorsión (su K5) |
+
+- Un pad encendido (el color de la pista; tenue = apagado) = ese knob mueve ese parámetro; un toque lo cambia. Un knob mueve todas las filas encendidas de su columna.
+- La rejilla no se guarda con el proyecto: empieza vacía al encender.
+
+**Cerrar:** Mixer y Patterns otra vez, Mixer o Patterns solos, o cualquier otro botón (Record, Play, Shift y Clear no la cierran). Mantener el segundo botón medio segundo o más = abierta solo mientras lo mantienes.
+"""), ("Global macro view", "hold Mixer and press Patterns (or the other way round)", f"""
+★ {A17_EN} (as CIRCUIT-HACKS): **one knob moves the same thing on several tracks at once.** Mixer and Patterns white while the view is open.
+
+**Page 1** (on opening): turn a knob Kn to pick it; the pads say what it moves:
+
+| Pads | Row | What the picked knob moves on track n |
+|---|---|---|
+| 1-8 | 1 | the track's knob n (what its own knob n does) |
+| 9-16 | 2 | its Mixer level |
+| 17-24 | 3 | its reverb send |
+| 25-32 | 4 | its delay send |
+
+- A tap on a pad = that track on / off for the picked knob (bright = linked, in the track's colour).
+- The knobs: their first linked track's colour (the picked one bright); the picked one with no links, dim white.
+- **Saved with the project.**
+
+**Page 2** (**Octave ▲**; **Octave ▼** goes back to page 1; the one leading to the other page lights white): a grid. **Column n = knob Kn = track n**:
+
+| Pads | Row | What Kn moves on track n |
+|---|---|---|
+| 1-8 | 1 | the low-pass (its K7) |
+| 9-16 | 2 | the pan |
+| 17-24 | 3 | the slope (its K4) |
+| 25-32 | 4 | the distortion (its K5) |
+
+- A pad lit (the track's colour; dim = off) = that knob moves that parameter; a tap toggles it. A knob moves every lit row of its column.
+- The grid is not saved with the project: it starts empty at power-on.
+
+**Close:** Mixer and Patterns again, Mixer or Patterns alone, or any other button (Record, Play, Shift and Clear keep it open). Holding the second button half a second or more = open only while you hold it.
+"""))
+
+more("pista", f"""
+{A17}:
+- **Clear + Duplicate en una vista de pista** (sin Shift) = pregunta (Duplicate parpadea en blanco unos segundos); **otra vez = el patrón que ves vuelve a como está guardado en la tarjeta** (el proyecto cargado). Save en rojo si no se puede: el proyecto sin guardar, un guardado en curso. No vuelven los carriles extra ni los destinos de la matriz.
+- **Clear + botón de pista** = el sonido del motor (VA, FM, granular) como se cargó o guardó el proyecto; un patch cargado después lo sustituye.
+- **El arpegiador de samples** toca a tiempo los golpes que caen entre micropasos (a 1/16, 1/8 o 1/4 con un arpegio más rápido) y sigue sonando con la pista silenciada.
+- **Mantén un paso y toca una nota en un teclado MIDI** por el canal de la pista: la nota entra en el paso, como una tecla de la vista Note.
+""", f"""
+{A17_EN}:
+- **Clear + Duplicate in a track view** (no Shift) = asks (Duplicate flashes white for a few seconds); **again = the pattern you see goes back to how it is saved on the card** (the loaded project). Save red when it can't: the project not saved, a save under way. The extra lanes and the matrix's destinations do not come back.
+- **Clear + track button** = the engine's sound (VA, FM, granular) as the project was loaded or saved; a patch loaded later replaces it.
+- **The sample arpeggiator** plays on time the hits that fall between micro steps (at 1/16, 1/8 or 1/4 with a faster arpeggio) and keeps playing while the track is muted.
+- **Hold a step and play a note on a MIDI keyboard** on the track's channel: the note goes into the step, as a Note view key does.
+""")
+more("menu", f"""
+{A17}: **Clear mantenido + un pad de página** (2, 3, 5 en una pista granular / VA / FM, o 10, Stock+) = los knobs de esa página a su valor por defecto.
+""", f"""
+{A17_EN}: **Clear held + a page pad** (2, 3, 5 on a granular / VA / FM track, or 10, Stock+) = that page's knobs to their default values.
+""")
+more("voces", f"""
+{A17}:
+- **Limitador de voces:** cuando el procesador de sonido se queda sin tiempo (muchas voces FM o VA a 2×), se apaga con un fundido corto una voz ya soltada (VA primero, la más baja), o en unísono / un acorde del latch la más antigua; la pista queda con menos voces hasta que vuelve a haber sitio (se comprueba cada 2 s). Una nota sola nunca se corta.
+- **Acordes más fuertes:** el nivel de una pista poly sigue a las voces que suenan.
+""", f"""
+{A17_EN}:
+- **Voice limiter:** when the sound processor runs out of time (many FM voices or VA at 2×), a released voice fades out quickly (VA first, the quietest), or in unison / a latched chord the oldest one; the track keeps fewer voices until there is room again (checked every 2 s). A single note is never cut.
+- **Louder chords:** a poly track's level follows the voices sounding.
+""")
+more("stockplus", f"""
+{A17}: en el granular y el sinte, **el pliegue (fold) del waveshaper se limita por la nota**: menos aliasing en las notas agudas.
+""", f"""
+{A17_EN}: on the granular and the synth, **the waveshaper's fold is limited by the note**: less aliasing on high notes.
+""")
+more("matriz", f"""
+{A17}: **Duplicate mantenido + un knob** de una página propia (Stock+, Granular, OSC, Envolvente…) = ese knob toma un carril de automatización (el suyo o el libre más alto) sin grabar nada; el knob se mueve también.
+""", f"""
+{A17_EN}: **Duplicate held + a knob** of one of our pages (Stock+, Granular, OSC, Envelope…) = that knob takes an automation lane (its own or the highest free one) without recording anything; the knob moves too.
+""")
+more("patches", f"""
+{A17}: **escuchar:** mientras mantienes un patch o un starter de la lista, la pista toca su Do (nota 60); al soltar, para. Un patch FM suena unos 120 ms después de pulsarlo (lo que tarda en llegar entero al procesador de sonido).
+""", f"""
+{A17_EN}: **listen:** while you hold a patch or a starter in the list, the track plays its C (note 60); it stops when you let go. An FM patch sounds about 120 ms after the press (the time it takes to reach the sound processor whole).
+""")
+more("note", f"""
+{A17}: en el editor de la escala (vista Note expandida, Shift + Note), **el pad 8 = teclado Jankó** sí / no (magenta / tenue): filas de tonos enteros, la de encima un semitono más baja; se guarda con la escala de la pista.
+""", f"""
+{A17_EN}: in the scale editor (expanded Note view, Shift + Note), **pad 8 = Jankó keyboard** on / off (magenta / dim): rows of whole tones, the one above a semitone lower; saved with the track's scale.
+""")
+more("samplerec", f"""
+{A17}: **de la grabación al loop de una pista:** en Sample Rec, **Duplicate + botón de pista** = esa pista recibe la próxima toma (su botón parpadea en amarillo; Clear = ninguna). Al acabar de grabar, **el patrón que se edita en esa pista se sustituye** por un paso que toca el sample en one-shot, con la longitud de Fixed Recording (o la medida de la toma).
+""", f"""
+{A17_EN}: **from the recording to a track's loop:** in Sample Rec, **Duplicate + track button** = that track gets the next take (its button flashes yellow; Clear = none). When the recording ends, **the pattern being edited on that track is replaced** by one step that plays the sample one-shot, with Fixed Recording's length (or the take's measured one).
+""")
+more("mixer", f"""
+{A17}:
+- **Solo:** mantén el **pad 16** y toca pads de pista = solo esas pistas; un toque al pad 16 = los mutes de antes (lima: modo flip). Melocotón.
+- **Modo cue:** el clic del metrónomo suena solo a la derecha (el cue).
+- La [vista de macros global](#global): Mixer + Patterns.
+""", f"""
+{A17_EN}:
+- **Solo:** hold **pad 16** and tap track pads = only those tracks; a tap on pad 16 = the mutes from before (lime: flip mode). Peach.
+- **Cue mode:** the metronome's click plays only on the right (the cue).
+- The [global macro view](#global): Mixer + Patterns.
+""")
+more("fx", f"""
+{A17}: en la vista FX, **Shift + pad 25** = el filtro master al centro (apagado) y otra vez a donde estaba (rojo con Shift); moverlo lo vuelve a encender desde ahí.
+""", f"""
+{A17_EN}: in the FX view, **Shift + pad 25** = the master filter to the centre (off) and again back to where it was (red with Shift); moving it turns it on again from there.
+""")
+more("gridfx", f"""
+{A17}:
+- **Paso de silencio:** en la vista de samples de la pista de efectos, **Clear + un paso vacío** = un paso gris que calla el master mientras dura.
+- **Digitiser mantenido:** **K4** = un lanzamiento al delay mientras está encendido; **K5** = una envolvente de su cantidad (a la derecha baja a limpio, a la izquierda sube desde limpio; más lejos del centro, más lenta).
+- **Pista PGM-seq** (Sample mode, selector, **pad 22**, naranja claro): la pista no suena; cada nota sale como **Program Change** por su canal MIDI con el número = el sample del paso (con PGM Tx encendido en Setup).
+""", f"""
+{A17_EN}:
+- **Silent step:** in the FX track's sample view, **Clear + an empty step** = a grey step that silences the master while it lasts.
+- **Digitiser held:** **K4** = a delay throw while it is on; **K5** = an envelope of its amount (right falls to clean, left grows from clean; further from the centre, slower).
+- **PGM-seq track** (Sample mode, selector, **pad 22**, light orange): the track does not sound; each note goes out as a **Program Change** on its MIDI channel with the number = the step's sample (with PGM Tx on in Setup).
+""")
+more("instalar", f"""
+{A17}: **caja negra.** Si el aparato se cuelga o falla, se reinicia solo y guarda un registro (se conserva en un reinicio, no al apagar); **Save parpadea en rojo** hasta que lo leas con la app (botón **Caja negra…**) y lo vacíes. Sirve para saber qué pasó: envíalo si informas de un fallo.
+""", f"""
+{A17_EN}: **black box.** If the device hangs or faults, it restarts by itself and keeps a record (kept across a restart, not a power-off); **Save flashes red** until you read it with the app (button **Black box…**) and clear it. It tells what happened: send it when you report a problem.
+""")
+GLOSSARY.extend([
+    ("Vista de macros global", "Global macro view", "un knob mueve lo mismo en varias pistas; página 2 con Octave ▲; Mixer + Patterns", "one knob moves the same thing on several tracks; page 2 with Octave ▲; Mixer + Patterns", "global", "0.17"),
+    ("Restaurar el patrón", "Restore the pattern", "el patrón como está en la tarjeta; Clear + Duplicate dos veces en una vista de pista", "the pattern as it is on the card; Clear + Duplicate twice in a track view", "pista", "0.17"),
+    ("Sonido del proyecto con Clear", "Project's sound with Clear", "Clear + botón de pista = el sonido del motor como se cargó o guardó", "Clear + track button = the engine's sound as loaded or saved", "pista", "0.17"),
+    ("Limitador de voces", "Voice limiter", "apaga voces cuando el procesador de sonido no llega", "turns voices off when the sound processor can't keep up", "voces", "0.17"),
+    ("Escuchar patches", "Patch preview", "mantener un patch de la lista lo toca", "holding a patch in the list plays it", "patches", "0.17"),
+    ("Teclado Jankó", "Jankó keyboard", "editor de escala, pad 8", "scale editor, pad 8", "note", "0.17"),
+    ("Grabación al loop de una pista", "Recording to a track's loop", "Sample Rec, Duplicate + botón de pista", "Sample Rec, Duplicate + track button", "samplerec", "0.17"),
+    ("Solo en el Mixer", "Mixer solo", "pad 16 mantenido + pads de pista", "pad 16 held + track pads", "mixer", "0.17"),
+    ("Bypass del filtro master", "Master filter bypass", "vista FX, Shift + pad 25", "FX view, Shift + pad 25", "fx", "0.17"),
+    ("Paso de silencio", "Silent step", "Clear + paso vacío en la pista de efectos", "Clear + empty step on the FX track", "gridfx", "0.17"),
+    ("Pista PGM-seq", "PGM-seq track", "sus notas salen como Program Change; Sample mode, selector, pad 22", "its notes go out as Program Change; Sample mode, selector, pad 22", "gridfx", "0.17"),
+    ("Caja negra", "Black box", "registro de fallos que lee la app; Save parpadea en rojo", "a crash record the app reads; Save flashes red", "instalar", "0.17"),
+])
+
 UI = dict(es=dict(title=f"Circuit Remix {VERSION} — manual", how="Cómo se llega:", toc="Índice", glossary="Glosario de funciones",
                   gl_cols=("Función", "Qué es / gesto", "Capítulo", "Desde"), other='[English](MANUAL_EN.md) · [versión ilustrada](manual/index.html)',
                   other_html='<p class="lang"><a href="en.html">English</a> · <a href="../MANUAL.md">texto</a></p>',
-                  cover="Manual por vistas", warn="> ⚠️ **Alpha 0.16 es experimental:** el secuenciador de efectos y el looper (Alpha 0.13) se han probado en el aparato; casi todo lo demás desde Alpha 0.04, sobre todo en emulación. **Haz una copia de tu tarjeta SD.**",
+                  cover="Manual por vistas", warn="> ⚠️ **Alpha 0.17 es experimental:** el secuenciador de efectos y el looper (Alpha 0.13) se han probado en el aparato; casi todo lo demás desde Alpha 0.04, sobre todo en emulación. **Haz una copia de tu tarjeta SD.**",
                   intro="Circuit Remix en el Circuit Rhythm (firmware 2.0.1, build 5706), vista por vista.", md="MANUAL.md", html="index.html", lang="es",
                   footer="Circuit Remix — MIT. Sin código de Novation."),
           en=dict(title=f"Circuit Remix {VERSION} — manual", how="How to get there:", toc="Contents", glossary="Glossary of functions",
                   gl_cols=("Function", "What it is / gesture", "Chapter", "Since"), other='[Español](MANUAL.md) · [illustrated version](manual/en.html)',
                   other_html='<p class="lang"><a href="index.html">Español</a> · <a href="../MANUAL_EN.md">text</a></p>',
-                  cover="Manual by views", warn="> ⚠️ **Alpha 0.16 is experimental:** the FX sequencer and the looper (Alpha 0.13) have been tried on the device; most other things since Alpha 0.04 mostly in emulation. **Back up your SD card.**",
+                  cover="Manual by views", warn="> ⚠️ **Alpha 0.17 is experimental:** the FX sequencer and the looper (Alpha 0.13) have been tried on the device; most other things since Alpha 0.04 mostly in emulation. **Back up your SD card.**",
                   intro="Circuit Remix on the Circuit Rhythm (firmware 2.0.1, build 5706), view by view.", md="MANUAL_EN.md", html="en.html", lang="en",
                   footer="Circuit Remix — MIT. No Novation code."))
 

@@ -57,6 +57,7 @@ def install(img, report, base_addr):
     img += bytes([0xFF]) * (base_addr - rh_fw.APP_BASE - len(img)) + code
     while len(img) % 4:
         img += bytes([0xFF])
-    rhbuild.patch(img, SITE, SITE_OLD, b_w(SITE, labels["c_stload"]))
+    rhbuild.patch(img, SITE, SITE_OLD, b_w(SITE, labels["c_stload"]),
+                  allow=(SITE + 2,))                   # the loop's back-branch (0x080489A0): c_stload replaces the whole loop, it never runs
     report["stepload"] = dict(labels={k: hex(v) for k, v in labels.items() if k.startswith("c_")})
     return labels, code

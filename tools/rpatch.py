@@ -31,7 +31,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from thumb import (Asm, add_sp_imm, adds_imm8, adds_reg, b, b_cond, b_w, bics_reg, bl, cmp_imm, cmp_reg, eors_reg, h, ldr_imm,  # noqa: E402
                    ldr_sp, ldrb_imm, ldrb_reg, ldrb_w, lsls_imm, lsls_reg, lsrs_imm, lsrs_reg, mov_reg, movs_imm, movt, movw, muls,
-                   orrs_reg, pop_list, push_list, raw, str_imm, strb_imm, strb_reg, strb_w, sub_sp_imm, subs_imm8, subs_reg, tst_reg)
+                   orrs_reg, pop_list, push_list, raw, str_imm, strb_imm, strb_reg, strb_w, sub_sp_imm, subs_imm8, subs_reg, tst_reg, ands_reg, ldrh_imm)
 import countin as CI  # noqa: E402
 import esel as ES  # noqa: E402
 import fm8v as V  # noqa: E402
@@ -61,10 +61,17 @@ def starters():
 
 # (RH90, OPT pclr) the preset a track loaded last: its patch record copied at the load, for Clear + track (reloaded) and Clear + knob
 O_LKIND = 80                                           # the last load's kind (2 = a copy)
+O_LSN, O_LPAD = 88, 89                                 # (RH126, OPT listen) the track + 1 to listen to (| 0x80 sounding), the list's pad held
+NOTE_ON, NOTE_OFF, LS_NOTE, LS_VEL = 0x08040778, 0x0804083C, 60, 100
+LS_WAIT = 0x40                                          # (RH134, OPT fmlisten) O_LSN: loaded, the note waiting for the sound's words
+#   (the user on RH133: «FM patches cannot be preview listened»: the note went with the load, fm8page sends a loaded FM patch to core 0 an
+#   item a frame and its key last, ≈ 12 frames later; the note started before the sound was there)
 RD_PTR, SY_PTR = 0x33F0, 0x33F4                        # the ITCM, zeroed after each boot's upload (tabpack): fm8page's / synthpage's readers redirected
 SNAP, SNS, SNAP_MAG = 0x3400, 264, 0x30395350          # the ITCM (dspz's window, free after the boot's upload): "PS90", slot, kind, RX, FM
 SN_SLOT, SN_KIND, SN_RX, SN_FM = 4, 5, 8, 40
 PC_BITS = 112                                          # patchain's running part (zeroed at each load): the tracks whose copy is this project's
+O_RTK = 84                                             # (RH114, OPT projclr) the tracks whose sound is to be taken again (a load, a save)
+KIND_PROJ, SLOT_NONE = 3, 0xFF                         # (projclr) a copy taken from the project (its sound as loaded / saved), no preset slot
 assert O_LKIND < PTR_LEN and SNAP + 8 * SNS <= 0x4000
 
 
@@ -232,6 +239,7 @@ def arm_code(base, L, prev):
     DEMOS = rhbuild.OPT.get("demos")
     ST = starters()                                                       # (RH87) the held engines' starters, pad 8's list
     PCL = pclr()                                                          # (RH90) the chosen presets
+    PJC = PCL and bool(rhbuild.OPT.get("projclr"))                        # (RH114) Clear + track = the project's sound (Hacks' Alpha 7.22)
     DUPS = rhbuild.OPT.get("dupsave")                                     # (RH101) Duplicate + an empty slot = saved at once (Hacks')
     OSX = rhbuild.OPT.get("osc1x")                                        # (RH101) tools/osc1x.py's block in a VA patch
     if OSX:
@@ -1365,8 +1373,20 @@ def arm_code(base, L, prev):
     E(bl, "c_rpload")
     E(cmp_imm, 0, 0)
     bc("op_bad", "ne")
+    if rhbuild.OPT.get("listen"):
+        E(ldrb_w, 0, 7, O_LSN); E(subs_imm8, 0, 1); E(cmp_reg, 0, 5); E(b_cond, "ol_x", "ne")   # the track asked to listen
+        if rhbuild.OPT.get("fmlisten"):                                   # (RH134) the note waits for the sound's words (c_rplsn)
+            E(ldrb_w, 0, 7, O_LSN); E(movs_imm, 1, LS_WAIT); E(orrs_reg, 0, 1)
+        else:
+            E(mov_reg, 0, 5); E(movs_imm, 1, LS_NOTE); E(movs_imm, 2, LS_VEL); E(bl, NOTE_ON)   # (the pad still held: a release clears O_LSN)
+            E(ldrb_w, 0, 7, O_LSN); E(movs_imm, 1, 0x80); E(orrs_reg, 0, 1)
+        E(strb_w, 0, 7, O_LSN)
+        a.label("ol_x")
     if PCL:
         E(bl, "c_rpsnap")
+    if PJC:                                                               # (projclr) the project's sound reloaded: no preset's slot to mark
+        E(cmp_imm, 4, SLOT_NONE)
+        E(b_cond, "op_ok", "eq")
     E(b, "op_last")
     a.label("op_1")
     E(cmp_imm, 6, OP_SAVE)
@@ -1459,6 +1479,65 @@ def arm_code(base, L, prev):
     E(str_imm, 0, 7, O_TRES)
     E(pop_list, [], pc=True)
 
+    if PJC:
+        # ---- c_rppend(): (projclr; projsnd's stub after a save and at the end of a load) every track's sound to be taken again; clobbers r0-r3
+        a.label("c_rppend")
+        E(push_list, [], lr=True)
+        E(bl, "c_rpram")
+        E(movs_imm, 1, 0xFF)
+        E(strb_w, 1, 0, O_RTK)
+        E(pop_list, [], pc=True)
+
+        # ---- c_rprtk(): (projclr; the LED head, no operation asked) the lowest track pending: an engine track's sound into its copy as
+        #      kind 3 (no slot), else its copy no longer this project's; nothing while projsnd still has a load to apply; clobbers r0-r3
+        a.label("c_rprtk")
+        E(push_list, [4, 5, 6, 7], lr=True)
+        E(bl, L["c_psram"])
+        E(cmp_imm, 0, 0)
+        E(b_cond, "rt_x", "eq")
+        E(ldrb_imm, 0, 0, PS.PEND)
+        E(cmp_imm, 0, 0)
+        E(b_cond, "rt_x", "ne")                                           # projsnd's record not applied yet
+        E(bl, "c_rpram")
+        E(mov_reg, 7, 0)
+        E(ldrb_w, 1, 7, O_RTK)
+        E(movs_imm, 5, 0)
+        a.label("rt_f")
+        E(lsrs_imm, 2, 1, 1)
+        E(b_cond, "rt_t", "cs")
+        E(mov_reg, 1, 2)
+        E(adds_imm8, 5, 1)
+        E(b, "rt_f")
+        a.label("rt_t")                                                   # r5 = the track
+        E(ldrb_w, 1, 7, O_RTK)
+        E(movs_imm, 2, 1)
+        E(lsls_reg, 2, 5)
+        E(bics_reg, 1, 2)
+        E(strb_w, 1, 7, O_RTK)
+        E(movs_imm, 0, PS.LOCK_OWNER)
+        E(bl, PS.BUF_LOCK)
+        E(bl, "c_rpmake")
+        E(cmp_imm, 0, 0)
+        E(b_cond, "rt_no", "eq")
+        E(movs_imm, 0, KIND_PROJ)
+        E(strb_w, 0, 7, O_LKIND)
+        E(movs_imm, 4, SLOT_NONE)
+        E(bl, "c_rpsnap")
+        E(b, "rt_u")
+        a.label("rt_no")                                                  # not an engine track: its copy no longer this project's
+        E(bl, L["c_pcst"])
+        E(cmp_imm, 0, 0)
+        E(b_cond, "rt_u", "eq")
+        E(ldrb_w, 1, 0, PC_BITS)
+        E(movs_imm, 2, 1)
+        E(lsls_reg, 2, 5)
+        E(bics_reg, 1, 2)
+        E(strb_w, 1, 0, PC_BITS)
+        a.label("rt_u")
+        E(bl, PS.BUF_UNLOCK)
+        a.label("rt_x")
+        E(pop_list, [4, 5, 6, 7], pc=True)
+
     # ---- c_rppad (the controller's pad press, ours first: r0 = ctrl, r1 = pad, r2 = velocity): the list's gestures
     a.label("c_rppad")
     E(cmp_imm, 1, 32)
@@ -1503,9 +1582,13 @@ def arm_code(base, L, prev):
         E(strb_imm, 6, 7, O_OTRK)
         E(movs_imm, 0, 1)
         E(strb_w, 0, 7, O_FORCE)
-        E(movs_imm, 0, OP_LOAD)
-        E(strb_imm, 0, 7, O_OP)
-        E(b, "pp_w")
+        if rhbuild.OPT.get("listen"):                                     # (RH126) through pp_o: the starter heard too
+            E(movs_imm, 1, OP_LOAD)
+            E(b, "pp_o")
+        else:
+            E(movs_imm, 0, OP_LOAD)
+            E(strb_imm, 0, 7, O_OP)
+            E(b, "pp_w")
         a.label("pp_all")
     E(mov_reg, 4, 5)                                                      # r4 = the slot
     E(cmp_imm, 4, 16)
@@ -1562,6 +1645,12 @@ def arm_code(base, L, prev):
     E(b, "pp_w")
     a.label("pp_o")
     E(strb_imm, 1, 7, O_OP)
+    if rhbuild.OPT.get("listen"):                                         # (RH126; Hacks' A16 / Beta 5.25) a load: its tonic while held
+        E(movs_imm, 0, 0)
+        E(cmp_imm, 1, OP_LOAD); E(b_cond, "pl_s", "ne")
+        E(adds_reg, 0, 6, 0); E(adds_imm8, 0, 1); E(strb_w, 5, 7, O_LPAD)
+        a.label("pl_s")
+        E(strb_w, 0, 7, O_LSN)
     E(b, "pp_w")
     a.label("pp_c")
     E(lsls_imm, 1, 0, 31 - SP.BIT_CLEAR)
@@ -1699,6 +1788,13 @@ def arm_code(base, L, prev):
         E(strb_imm, 4, 6, SN_SLOT)
         E(strb_imm, 1, 6, SN_KIND)
         a.label("ss_k")
+        if PJC:
+            E(bl, "c_rpram")
+            E(ldrb_w, 1, 0, O_RTK)
+            E(movs_imm, 2, 1)
+            E(lsls_reg, 2, 5)
+            E(bics_reg, 1, 2)
+            E(strb_w, 1, 0, O_RTK)
         E(bl, L["c_pcst"])
         E(cmp_imm, 0, 0)
         E(b_cond, "ss_x", "eq")
@@ -1863,6 +1959,16 @@ def arm_code(base, L, prev):
         imm32(3, 0x20048B9C)                                              # (the container: the track views)
         E(cmp_reg, 2, 3)
         E(b_cond, "rc_p", "ne")
+        if PJC:                                                           # (projclr) its sound not taken yet: it is the project's as it is
+            E(bl, "c_rpram")
+            E(ldrb_w, 1, 0, O_RTK)
+            E(ldr_sp, 2, 4)
+            E(lsrs_reg, 1, 2)
+            E(lsls_imm, 1, 1, 31)
+            E(b_cond, "rc_np", "pl")
+            E(raw, h(0xE8BD) + h(0x4013))                                 # pop.w {r0, r1, r4, lr}
+            E(b_w, prev["stock_btn"])
+            a.label("rc_np")
         E(ldr_sp, 0, 4)
         E(bl, "c_rpsv")
         E(cmp_imm, 0, 0)
@@ -1893,6 +1999,14 @@ def arm_code(base, L, prev):
     E(push_list, [0, 1, 2, 4], lr=True)
     E(mov_reg, 4, 1)
     E(bl, "c_rpram")
+    if rhbuild.OPT.get("listen"):                                         # (RH126) the listened pad let go: its note off
+        E(push_list, [0])
+        E(ldrb_w, 1, 0, O_LPAD); E(cmp_reg, 1, 4); E(b_cond, "lr_x", "ne")
+        E(ldrb_w, 1, 0, O_LSN); E(movs_imm, 2, 0); E(strb_w, 2, 0, O_LSN)
+        E(lsls_imm, 2, 1, 24); E(b_cond, "lr_x", "pl")                    # not sounding (let go before the load): nothing
+        E(movs_imm, 0, 0x7F); E(ands_reg, 0, 1); E(subs_imm8, 0, 1); E(movs_imm, 1, LS_NOTE); E(bl, NOTE_OFF)
+        a.label("lr_x")
+        E(pop_list, [0])
     E(movs_imm, 1, 1)
     E(lsls_reg, 1, 4)
     E(ldr_imm, 2, 0, O_SWAL)
@@ -1941,6 +2055,45 @@ def arm_code(base, L, prev):
     E(b_w, prev["btn"])
 
     # ---- c_rpled (the LED calls: ctrl, frame): the chain; the operation asked for; the list: its kinds read, its pads
+    if rhbuild.OPT.get("fmlisten"):
+        # ---- (RH134) c_rplsn (r7 = our RAM; c_rpled, each frame): a listened load waiting (O_LSN bit 6) = its note once the sound is there:
+        # a track with FM on its slot waits until fm8page has keyed the slot and sent every item (O_KEYED bit s, its O_DIRTY halfword 0);
+        # the others play on the frame after the load (their words sent in the chain before us); clobbers r0-r3
+        a.label("c_rplsn")
+        E(push_list, [4, 5], lr=True)
+        E(ldrb_w, 4, 7, O_LSN)
+        E(lsls_imm, 0, 4, 25)
+        E(b_cond, "ls_x", "pl")                                           # bit 6: waiting
+        E(movs_imm, 5, 7)
+        E(ands_reg, 5, 4)
+        E(subs_imm8, 5, 1)                                                # r5 = the track
+        E(mov_reg, 0, 5)
+        E(bl, L["c_syslot"])
+        E(mov_reg, 4, 0)                                                  # r4 = its slot
+        E(cmp_imm, 4, 4)
+        E(b_cond, "ls_on", "hs")
+        E(bl, L["c_fmon"])
+        E(cmp_imm, 0, 0)
+        E(b_cond, "ls_on", "eq")
+        E(bl, L["c_f8ram"])
+        E(cmp_imm, 0, 0)
+        E(b_cond, "ls_on", "eq")
+        E(ldrb_imm, 1, 0, L["F8_KEYED"])
+        E(lsrs_reg, 1, 4)
+        E(lsrs_imm, 1, 1, 1)
+        E(b_cond, "ls_x", "cc")                                           # not keyed yet
+        E(lsls_imm, 1, 4, 1)
+        E(adds_reg, 0, 0, 1)
+        E(ldrh_imm, 0, 0, L["F8_DIRTY"])
+        E(cmp_imm, 0, 0)
+        E(b_cond, "ls_x", "ne")                                           # items still to send
+        a.label("ls_on")
+        E(mov_reg, 0, 5); E(movs_imm, 1, LS_NOTE); E(movs_imm, 2, LS_VEL); E(bl, NOTE_ON)
+        E(ldrb_w, 0, 7, O_LSN); E(movs_imm, 1, LS_WAIT); E(bics_reg, 0, 1); E(movs_imm, 1, 0x80); E(orrs_reg, 0, 1)
+        E(strb_w, 0, 7, O_LSN)
+        a.label("ls_x")
+        E(pop_list, [4, 5], pc=True)
+
     a.label("c_rpled")
     E(push_list, [3, 4, 5, 6, 7], lr=True)
     E(mov_reg, 5, 1)                                                      # r5 = the frame
@@ -1957,6 +2110,19 @@ def arm_code(base, L, prev):
     E(bl, "c_rpop")
     E(pop_list, [5])
     a.label("ld_l")
+    if rhbuild.OPT.get("fmlisten"):
+        E(bl, "c_rplsn")
+    if PJC:
+        E(ldrb_imm, 0, 7, O_OP)
+        E(cmp_imm, 0, 0)
+        E(b_cond, "ld_l2", "ne")
+        E(ldrb_w, 0, 7, O_RTK)
+        E(cmp_imm, 0, 0)
+        E(b_cond, "ld_l2", "eq")
+        E(push_list, [5])
+        E(bl, "c_rprtk")
+        E(pop_list, [5])
+        a.label("ld_l2")
     E(bl, L["c_eslist"])
     E(cmp_imm, 0, 8)
     bc("ld_x", "hs")
@@ -2109,6 +2275,8 @@ def install(img, report, base_addr):
              c_f8rd=lab("fm8page", "c_f8rd"), c_f8wr=lab("fm8page", "c_f8wr"), c_f8src=lab("fm8page", "c_f8src"),
              c_pssize=lab("projsnd", "c_pssize"), c_psint=lab("projsnd", "c_psint"), c_f8load=lab("fm8page", "c_f8load"),
              F8_VALID=F8.O_VALID, F8_KEYED=F8.O_KEYED, F8_INST=F8.O_INST)
+    if rhbuild.OPT.get("fmlisten"):
+        L.update(c_fmon=lab("fmpage", "c_fmon"), F8_DIRTY=F8.O_DIRTY)
     prev = dict(pad=rhbuild.bw_target(img, GP.PP_ENTRY), rel=rhbuild.bw_target(img, GP.PR_ENTRY),
                 btn=rhbuild.bw_target(img, CI.BTN_ENTRY), ledtask=rhbuild.bl_target(img, CI.LED_CALLS[0]))
     STUBS = (("synthpage", "c_sycd", "sycd"), ("fm8page", "c_f8cd", "f8cd"), ("granpage", "c_gpcd", "gpcd"), ("vsel", "c_vscd", "vscd"))
@@ -2118,6 +2286,8 @@ def install(img, report, base_addr):
         for m, k, key in STUBS:
             prev[key] = lab(m, k) + 4
         prev["stock_btn"] = lab("countin", "c_cibtn_stock")                # (the stock's handler: its prologue, then the rest)
+        if rhbuild.OPT.get("projclr"):
+            L["c_psram"] = lab("projsnd", "c_psram")
     assert all(rhbuild.bl_target(img, c) == prev["ledtask"] for c in CI.LED_CALLS)
     code_, labels = arm_code(base_addr, L, prev)
     img += bytes([0xFF]) * (base_addr - BASE - len(img)) + code_
@@ -2135,6 +2305,9 @@ def install(img, report, base_addr):
             rhbuild.patch(img, at, f"b.w #{prev[key]:#x}", b_w(at, labels[fn]))
     for c in CI.LED_CALLS:
         rhbuild.patch(img, c, f"bl #{prev['ledtask']:#x}", bl(c, labels["c_rpled"]))
+    if pclr() and rhbuild.OPT.get("projclr"):                             # (RH114) projsnd's stub
+        at = lab("projsnd", "c_psrtk")
+        rhbuild.patch(img, at, f"b.w #{at + 4:#x}", b_w(at, labels["c_rppend"]))
     report["rpatch"] = dict(prev={k: hex(v) for k, v in prev.items()}, labels={k: hex(v) for k, v in labels.items() if k.startswith("c_")},
                             ram=hex(PTR))
     return labels, code_

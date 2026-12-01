@@ -517,6 +517,8 @@ def arm_code(base, L, prev, v2=False, k6swap=False, wait=False, k8sync=False, fi
     E(movs_imm, 1, 0)
     E(bl, CI.PARAM_GET)
     E(ldrb_imm, 0, 0, 0)
+    if rhbuild.OPT.get("zret"):                                         # (RH105) Z = (r0 == 0) on return (outline's ZGET)
+        E(cmp_imm, 0, 0)
     E(pop_list, [4], pc=True)
 
     # ---- c_spbtn (the head of the button chain: r0 = ctrl, r1 = id)

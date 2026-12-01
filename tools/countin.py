@@ -129,6 +129,9 @@ def arm_code(base, prev, c_rst):
     E(movs_imm, 1, 0)
     E(bl, PARAM_GET)
     E(ldrb_imm, 0, 0, 0)
+    import rhbuild as _rbz
+    if _rbz.OPT.get("zret"):                                         # (RH105) Z = (r0 == 0) on return (outline's ZGET)
+        E(cmp_imm, 0, 0)
     E(pop_list, [3], pc=True)
 
     # ---- c_cistate(r0 = our block) -> r0 = 0..3 (bit 0 the metronome, bit 1 the count-in); clobbers r1-r3

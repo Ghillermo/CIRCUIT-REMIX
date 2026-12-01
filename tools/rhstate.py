@@ -113,6 +113,7 @@ OFF = {                                    # module -> (offset, length) inside t
     "countin": (8, 8),                     # + 0 the count-in on (0xC1), + 1 clicks sent, + 2 the pass flag, + 4 the count's start (HAL tick, 0 = none)
     "quant": (16, 1),                      # the last Shift + Play while Shift is held: 0xD1 quantized, 0xD0 refused, 0 none
     "qmute": (17, 2),                      # + 0 the pending mute toggles (bit t), + 1 the clock's bar tick last seen (0xFF stopped)
+    "mfbyp": (27, 1),                      # (RH120, fxkeys OPT mfbyp) the master filter off: its position | 0x80 (0 = on)
     "porder": (19, 8),                     # the fractal order's group size - 1, a byte per track (0 while the transport is stopped)
     "drumpat": (28, 50),                   # 6 B a track (passes lo / hi, pattern + 1, a pending hit's micro step + 1 / velocity / sample + 1),
                                            # + 48 the probability view's state (bit 0 mode 2, bit 1 row 3 to redraw, bit 2 mode 2 asked, bits 4-5 LED passes)
@@ -120,11 +121,13 @@ OFF = {                                    # module -> (offset, length) inside t
     "sckn": (79, 1),                       # 0xC5 = the side-chain / compressor values of the loaded project written again (0 after a load)
     "drumarp": (80, 32),                   # the sample arpeggio running: n, magic, track, order state, 6 samples, 6 velocities, flags, times, page
     "cscale": (112, 32),                   # the scale each track's keyboard holds (4 B a track)
-    "polydiag": (144, 8),                  # (RD2 only) the polyphony test: pad + 1, track, note, stage, the next time
+    "polydiag": (144, 8),
+    "gmview": (144, 8),                    # (RH112) gmview: on, the picked knob, the Mixer / Patterns bits, the chord's time, the pads pressed (polydiag's room)                  # (RD2 only) the polyphony test: pad + 1, track, note, stage, the next time
     "trkcopy": (152, 2),                   # 0xC3 = the photo of the loaded project taken (0 after a load), the copy's source track + 1
     "sesscopy": (156, 12),                 # the project copy: tag, source, its pack, the question + time, the last copy + pack, colour, status, time
     "kbright": (168, 26),                  # the knob LEDs overlay of the frame: [0] knobs (bit k), [1..8] values, [10..25] colour codes
     "pgmch": (154, 1),                     # the Setup view: 0, 1 the listen channel shown, 2 the output channel shown
+    "cueclk": (155, 1),                    # (RH130, tools/cueclk.py) 0x80 | the click's cue flag sent to core 0 X:$5189 | the frames to its refresh << 1
     "pkdel": (194, 8),                     # the pack delete: tag, the pack asked about (0x80 | p) + time, the last delete (0x80 | p), status, time
     "mfsess": (214, 1),                    # 0xC1 = a project was loaded: the LED task applies its resonance once
     "mfsess2": (215, 1),
@@ -136,13 +139,15 @@ OFF = {                                    # module -> (offset, length) inside t
     "vismet": (232, 4),                    # (RH56, mefisme's A0.04F) the visual metronome: the last silent beat or click (HAL tick, 0 = none)
     "smpcopy": (202, 12),                  # the sample copy: tag, source + 1, its pack, the slot asked about + 1, time, the last copy + 1, its pack, status, time
     "projsnd": (240, 4),                   # (RH79) projsnd: [0] a load to apply, [1] the last status
+    "arptime": (236, 4),                   # (RH109) drumarp / arptime: a hit between two micro steps: its time (u16 ms), pending (resmap's place)
+    "patrest": (244, 4),                   # (RH108) patrest: [0] the question (track + 1 | pattern << 4), [1] a refusal shown, [2..3] its time
     "stereorec": (248, 8),                 # (RD23) Sample Rec in stereo: phase, A, B, STF written, our functors installed
     "resmap": (236, 4),                    # (RD39) + 0 0xA7 once tools/resmap.py's block is set up this boot
 }
 
 
 SHARED = {"fmpage": "clkprobe", "dspgate": "clkprobe", "bulkflag": "clkprobe", "itcm": "clkprobe", "modmx": "stallprof", "savedefer": "clkprobe", "velcurve": "clkprobe", "arpmods": "clkprobe", "clkci": "latdiag", "slinkofs": "latdiag", "smodes": "latdiag", "fxroute": "latdiag", "autoinit": "latdiag", "dqchain": "latdiag",
-          "trigflash": "latdiag"}               # slots that share a diagnostic module's room (never in the same build: the module's install checks)
+          "trigflash": "latdiag", "arptime": "resmap", "gmview": "polydiag"}               # slots that share a diagnostic module's room (never in the same build: the module's install checks)
 
 
 def check_layout():
@@ -281,6 +286,8 @@ def arm_code2(base, ram3=False):
         imm32(2, MAGIC3)
         E(str_imm, 2, 1, 0)
     a.label("r2_ok")
+    if rhbuild.OPT.get("zret"):                                # (RH105) Z = (r0 == 0) on return (outline's ZGET; r0 = the block here)
+        E(cmp_imm, 0, 0)
     E(raw, h(0x4770))
     a.label("r2_off")
     E(movs_imm, 0, 0)

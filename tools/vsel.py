@@ -40,6 +40,7 @@ import stockplus as SP  # noqa: E402
 import synthpage as SY  # noqa: E402
 
 VSR, VSR_LEN = 0x2004EE20, 64
+KNOB_ENTRY = 0x0803DDE0                                # (RH124, pgclear) the controller's knob: (ctrl, knob, delta)
 MAG = 0x4C455356                                       # "VSEL"
 O_MAG, O_VP, O_MAP, O_TICK, O_PREV, O_ENG, O_RR = 0, 4, 12, 28, 32, 33, 41
 O_LOP, O_MAP2 = 42, 44                                 # (RH81) the FM's operator pad 2 goes back to; the old pad menu pads 17-24 play (8)
@@ -105,6 +106,7 @@ def arm_code(base, L, prev):
     MXF = rhbuild.OPT.get("mxfix")                                        # (RH98) the matrix's views on top; our knobs recorded
     FMV = rhbuild.OPT.get("fmviolet")                                     # (RH100) the VA's FM knob: the lilac reciprocal
     FMC = rhbuild.OPT.get("fmmap")                                        # (RH100) a page picked in the menu closes the FM page
+    PGC = rhbuild.OPT.get("pgclear")                                      # (RH124) Clear + a page pad: that page's knobs to their defaults
     assert not osc1x() or MXF, "osc1x: ko_e keeps e in r7 (mxfix)"
     a = Asm(base)
     E = a.emit
@@ -536,6 +538,23 @@ def arm_code(base, L, prev):
     E(subs_imm8, 1, 1)
     E(ldr_sp, 0, 0)
     E(bl, prev["rel"])                                                    # the old pad let go
+    if PGC:
+        # (RH124; CIRCUIT-HACKS' C2) Clear held + pad 2 / 3 / 5 (a granular / VA / FM track) or pad 10 (any): the page shown, then
+        # Clear + K1-K8 through the controller (each page's own Clear + knob = its default); not the stock knobs' pages (Clear + knob there
+        # clears their automation), not the lanes nor the matrix
+        imm32(0, CI.CTRL + 0xA0); E(ldr_imm, 0, 0, 0); E(lsls_imm, 0, 0, 8); bc("pc_n", "pl")   # Clear = bit 23
+        E(cmp_imm, 5, 9); E(b_cond, "pc_go", "eq")
+        E(cmp_imm, 5, 1); E(b_cond, "pc_e", "eq"); E(cmp_imm, 5, 2); E(b_cond, "pc_e", "eq"); E(cmp_imm, 5, 4); bc("pc_n", "ne")
+        a.label("pc_e")
+        E(bl, L["c_gpmopen"]); E(cmp_imm, 0, 8); bc("pc_n", "hs"); E(bl, L["c_eseng"])
+        E(cmp_imm, 0, ES.E_GR); E(b_cond, "pc_go", "eq"); E(cmp_imm, 0, ES.E_FM); E(b_cond, "pc_go", "eq")
+        E(cmp_imm, 0, ES.E_VA); bc("pc_n", "ne")
+        a.label("pc_go")
+        E(movs_imm, 4, 0)
+        a.label("pc_k")
+        imm32(0, CI.CTRL); E(mov_reg, 1, 4); E(movs_imm, 2, 1); E(bl, KNOB_ENTRY)
+        E(adds_imm8, 4, 1); E(cmp_imm, 4, 8); E(b_cond, "pc_k", "lo")
+        a.label("pc_n")
     imm32(0, CI.HAL_TICK)                                                 # held: our page back as it was
     E(ldr_imm, 0, 0, 0)
     E(ldr_imm, 1, 7, O_TICK)
@@ -857,6 +876,8 @@ def arm_code(base, L, prev):
         E(bl, L["c_spheld"])
         E(lsls_imm, 0, 0, 31 - SP.BIT_CLEAR)
         E(b_cond, "qvr_x", "mi")
+        if rhbuild.OPT.get("dupknob"):                                    # (RH125) Duplicate held: on to c_mxrec (its lane, nothing recorded)
+            imm32(0, CI.CTRL + 0xA0); E(ldr_imm, 0, 0, 0); E(lsls_imm, 0, 0, 7); E(b_cond, "qvr_g", "mi")
         E(bl, L["c_mxrecing"])
         E(cmp_imm, 0, 0)
         E(b_cond, "qvr_x", "eq")

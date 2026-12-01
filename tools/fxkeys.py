@@ -49,10 +49,15 @@ REVERB = ((0, 5), (1, 127), (2, 127))
 COL_DELAY, COL_REVERB = 0x139, 0x141                  # the stock's knob colours of the two pages
 COL_ON, COL_DIM = 0x01, 0x09
 INV = SK.INV
+RESV2 = False
+MFBYP = False                                         # RH120 (OPT mfbyp; CIRCUIT-HACKS' mfbyp, Beta 3.3): Shift + pad 25 = the master filter
+MFB_PAD, MFB_ON, MFB_DIM = 24, 0x53, 0x54             #   off (its position kept in rhstate "mfbyp" | 0x80, the filter at 64) / on (back);
+SLOT_PAD = FX_VT + 0                                  #   moved while off = on again; pad 25 red with Shift (bright = off)
 BRIGHT = False                                        # RH22 (install(bright=True)): with Shift the parameters' values as brightness (kbright)
 COLS = False                                          # RH23 (install(cols=True)): the user, 2026-10-19: «octave keys on fx view dont change color,
 COL_DEL_ON, COL_DEL_DIM = 0x74, 0x75                  #   duplicate light either»: up = the delay presets' peach, down = the reverb presets' cream
 COL_REV_ON, COL_REV_DIM = 0x29, 0x2A                  #   (the page shown bright, the other dim), Duplicate (the reset) light blue, with Shift
+COL_SHIFT_DIM = 0x30                                  # (RH122) the dim of 0x2F (steady: not in steadyled.ANIMATED)
 COL_RESET, COL_SHIFT = 0x18, 0x2F                     #   up / down yellow (Shift + up / down = the resonance); CIRCUIT-HACKS' SC18.2 colours
 LED_DUP = 56
 VIEWSET = False                                       # RH30 (install(viewset=True)): the reset also writes the sends' view stores, which the knob LEDs
@@ -227,6 +232,28 @@ def arm_code(base, L, prev):
     E(raw, popw([0, 1, 4, 5, 6, 7], lr=True))
     E(b_w, prev["btn"])
 
+    if MFBYP:
+        # ---- c_mfpad (the FX view's slot 0: view, pad): Shift + pad 25 = the master filter off / on; the rest the stock's
+        a.label("c_mfpad")
+        E(cmp_imm, 1, MFB_PAD); E(b_cond, "mp_c", "ne")
+        E(push_list, [0, 1, 4], lr=True)
+        E(bl, L["c_cishift"]); E(cmp_imm, 0, 0); E(b_cond, "mp_s", "eq")
+        E(bl, L["c_rst"]); E(cmp_imm, 0, 0); E(b_cond, "mp_x", "eq"); E(mov_reg, 4, 0)
+        E(ldrb_imm, 0, 4, MFB_OFF); E(cmp_imm, 0, 0); E(b_cond, "mp_on", "ne")
+        E(movs_imm, 0, GRP_MASTER); E(movs_imm, 1, IDX_FILTER); E(bl, "c_fxget")      # off: its position kept, the filter to the centre
+        E(movs_imm, 1, 0x80); E(raw, h(0x4308)); E(strb_imm, 0, 4, MFB_OFF)          # orrs r0, r1
+        E(movs_imm, 3, FILTER_MID); E(b, "mp_w")
+        a.label("mp_on")                                                  # on: the position back
+        E(movs_imm, 3, 0x7F); E(raw, h(0x4003)); E(movs_imm, 0, 0); E(strb_imm, 0, 4, MFB_OFF)   # ands r3, r0
+        a.label("mp_w")
+        E(movs_imm, 1, GRP_MASTER); E(movs_imm, 2, IDX_FILTER); E(bl, "c_fxset")
+        a.label("mp_x")
+        E(pop_list, [0, 1, 4], pc=True)
+        a.label("mp_s")
+        E(raw, popw([0, 1, 4], lr=True))
+        a.label("mp_c")
+        E(b_w, prev["pad"])
+
     # ---- c_fxknob (the FX view's slot 4: view, knob, delta): Shift + knob = the page's parameters
     a.label("c_fxknob")
     E(push_list, [0, 1, 2, 4, 5, 6, 7], lr=True)
@@ -307,13 +334,28 @@ def arm_code(base, L, prev):
     if COLS:
         E(movs_imm, 0, COL_RESET)
         E(strh_w_imm, 0, 5, 2 * LED_DUP)
+    if MFBYP:                                                             # (RH120) the filter moved while off: on again; Shift: pad 25
+        E(bl, L["c_rst"]); E(cmp_imm, 0, 0); E(b_cond, "ml_x", "eq"); E(mov_reg, 4, 0)
+        E(ldrb_imm, 0, 4, MFB_OFF); E(cmp_imm, 0, 0); E(b_cond, "ml_n", "eq")
+        E(movs_imm, 0, GRP_MASTER); E(movs_imm, 1, IDX_FILTER); E(bl, "c_fxget"); E(cmp_imm, 0, FILTER_MID); E(b_cond, "ml_n", "eq")
+        E(movs_imm, 0, 0); E(strb_imm, 0, 4, MFB_OFF)
+        a.label("ml_n")
+        E(bl, L["c_cishift"]); E(cmp_imm, 0, 0); E(b_cond, "ml_x", "eq")
+        E(ldrb_imm, 0, 4, MFB_OFF); E(movs_imm, 1, MFB_DIM); E(cmp_imm, 0, 0); E(b_cond, "ml_d", "eq"); E(movs_imm, 1, MFB_ON)
+        a.label("ml_d"); E(strh_w_imm, 1, 5, 2 * MFB_PAD)
+        a.label("ml_x")
     E(bl, L["c_cishift"])
     E(cmp_imm, 0, 0)
     bc("fl_x", "eq")
     if COLS:                                                              # Shift: up / down = the resonance (yellow), Duplicate as the stock's (dark)
-        E(movs_imm, 0, COL_SHIFT)
-        E(strh_w_imm, 0, 5, 2 * LED_DOWN)
-        E(strh_w_imm, 0, 5, 2 * LED_UP)
+        if RESV2:                                                         # (RH122; Hacks' fxres use_v2) how far each way: bright, dim, off at the end
+            E(movs_imm, 0, GRP_MASTER); E(movs_imm, 1, IDX_RES); E(bl, "c_fxget"); E(mov_reg, 4, 0)
+            E(bl, "c_rslv"); E(strh_w_imm, 0, 5, 2 * LED_DOWN)
+            E(movs_imm, 0, 0x7F); E(raw, h(0x1A00 | 4 << 6 | 0 << 3 | 0)); E(bl, "c_rslv"); E(strh_w_imm, 0, 5, 2 * LED_UP)   # subs r0, r0, r4
+        else:
+            E(movs_imm, 0, COL_SHIFT)
+            E(strh_w_imm, 0, 5, 2 * LED_DOWN)
+            E(strh_w_imm, 0, 5, 2 * LED_UP)
         E(movs_imm, 0, 0)
         E(strh_w_imm, 0, 5, 2 * LED_DUP)
     imm32(7, COL_DELAY)
@@ -353,6 +395,12 @@ def arm_code(base, L, prev):
     a.label("fl_x")
     E(raw, popw([4, 5, 6, 7, 8], lr=True))
     E(raw, h(0x4770))
+    if RESV2:
+        # ---- c_rslv(r0 = how far that way, 0..127) -> r0 = the LED: off at the end, dim below the middle, bright from it
+        a.label("c_rslv")
+        E(cmp_imm, 0, 0); E(b_cond, "rv_x", "eq")
+        E(cmp_imm, 0, 64); E(movs_imm, 0, COL_SHIFT); E(b_cond, "rv_x", "hs"); E(movs_imm, 0, COL_SHIFT_DIM)
+        a.label("rv_x"); E(raw, h(0x4770))
 
     if BRIGHT:
         # ---- c_fxkb(r0 = the parameter; r4 = the page's table, r6 = the knob, r7 = the colour, r8 = the overlay): its value scaled to 0..127
@@ -396,11 +444,17 @@ def install(img, report, base_addr, bright=False, cols=False, viewset=False):
     u = lambda a_: struct.unpack_from("<I", img, a_ - BASE)[0]
     lab = lambda sec, n: int(report[sec]["labels"][n], 16)
     L = dict(c_ciok=lab("countin", "c_ciok"), c_cishift=lab("countin", "c_cishift"), c_cinew=lab("countin", "c_cinew"))
-    global BRIGHT, COLS, VIEWSET
+    global BRIGHT, COLS, VIEWSET, MFBYP, MFB_OFF, RESV2
     BRIGHT, COLS, VIEWSET = bright, cols, viewset
+    MFBYP = bool(rhbuild.OPT.get("mfbyp"))
+    RESV2 = bool(rhbuild.OPT.get("ledcurve")) and cols
+    if MFBYP:
+        MFB_OFF = rhstate.OFF["mfbyp"][0]
+        L.update(c_rst=lab("rhstate", "c_rst"))
     if bright:
         L.update(c_rst=lab("rhstate", "c_rst"), c_skget=lab("sckn", "c_skget"))
-    prev = dict(btn=rhbuild.bw_target(img, CI.BTN_ENTRY), knob=u(SLOT_KNOB) & ~1, ledtask=rhbuild.bl_target(img, CI.LED_CALLS[0]))
+    prev = dict(btn=rhbuild.bw_target(img, CI.BTN_ENTRY), knob=u(SLOT_KNOB) & ~1, ledtask=rhbuild.bl_target(img, CI.LED_CALLS[0]),
+                pad=u(SLOT_PAD) & ~1)
     assert all(rhbuild.bl_target(img, c) == prev["ledtask"] for c in CI.LED_CALLS)
     code, labels = arm_code(base_addr, L, prev)
     img += bytes([0xFF]) * (base_addr - BASE - len(img)) + code
@@ -408,6 +462,8 @@ def install(img, report, base_addr, bright=False, cols=False, viewset=False):
         img += bytes([0xFF])
     rhbuild.patch(img, CI.BTN_ENTRY, f"b.w #{prev['btn']:#x}", b_w(CI.BTN_ENTRY, labels["c_fxbtn"]))
     rhbuild.patch_word(img, SLOT_KNOB, prev["knob"] | 1, labels["c_fxknob"] | 1)
+    if MFBYP:
+        rhbuild.patch_word(img, SLOT_PAD, prev["pad"] | 1, labels["c_mfpad"] | 1)
     for c in CI.LED_CALLS:
         rhbuild.patch(img, c, f"bl #{prev['ledtask']:#x}", bl(c, labels["c_fxled"]))
     report["fxkeys"] = dict(prev={k: hex(v) for k, v in prev.items()}, labels={k: hex(v) for k, v in labels.items() if k.startswith("c_")})

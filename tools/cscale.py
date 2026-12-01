@@ -46,6 +46,8 @@ BUILD_CALL, CHROMATIC, REBUILD = 0x08055FAC, 0x08055E8C, 0x08055F8C
 CONT, CONT_VT, O_MODE, MODE_NOTE, O_SEL = 0x20048B9C, 0x080678DC, 0x264, 1, 0x25C   # the track views' container: mode 1 = the Note view
 MODE_EXP = 7                                               # (latch) mode 7 = the expanded Note view (Note again): 32 keyboard pads
 LATCH = False                                              # (RH75, OPT latch) the editor = Shift + Note in the expanded Note view
+JANKO = False                                              # (RH128, OPT janko) bit 0 of a track's 3 bytes = the Jankó keyboard
+PAD_JK, COL_JK, COL_JK_OFF = 7, 0xE5, 0x5F                 # (janko) the editor's pad 8 (no key there): magenta on / dim off
 NV_IDX = 0x0805DFEA                                        # (view, pad) -> the keyboard index (pad + 8 x rows x (5 - octave))
 O_ROWS, O_TAB, O_REV, O_LINK = 0x19C, 8, 0x88, 0x114
 ROOT = 0x48
@@ -150,7 +152,7 @@ def arm_code(base, L, prev):
     E(lsls_imm, 2, 2, 16)
     E(orrs_reg, 1, 2)
     E(mov_reg, 0, 1)
-    imm32(1, 0x1FFFFFE)
+    imm32(1, 0x1FFFFFF if JANKO else 0x1FFFFFE)                         # (janko) bit 0 = the Jankó keyboard (older builds mask it)
     E(ands_reg, 0, 1)
     a.label("ck_x")
     E(pop_list, [4], pc=True)
@@ -253,6 +255,9 @@ def arm_code(base, L, prev):
     E(cmp_imm, 0, 0)
     bc("cv_c", "eq")
     E(mov_reg, 8, 0)                                                      # r8 = the scale
+    if JANKO:
+        E(lsls_imm, 1, 0, 31)
+        bc("cv_jk", "mi")
     E(movs_imm, 0, 0)
     E(str_sp, 0, 0)
     E(str_sp, 0, 4)                                                       # degrees[0] = 0 (the root)
@@ -358,6 +363,55 @@ def arm_code(base, L, prev):
     E(add_sp_imm, 16)
     E(raw, popw([4, 5, 6, 7, 8], lr=True))
     E(raw, RET)
+    if JANKO:
+        # Jankó (CIRCUIT-HACKS' janko v2 layout): row j of the table, column c: ROOT + 12 (2 - j / 2) - (j even) + 2 c; rows in pairs an
+        # octave apart (the default octave's bottom-left pad = the root, as the piano's), the row above a semitone lower; a step of the
+        # arrows = a pair; the same note twice: (j, c) <-> (j + 2, c + 6) for c = 0, 1, linked
+        a.label("cv_jk")
+        E(movs_imm, 0, 2)
+        E(strb_w, 0, 4, O_ROWS)
+        E(movs_imm, 5, 0)                                                 # r5 = the row
+        a.label("jk_r")
+        E(movs_imm, 6, 0)                                                 # r6 = the column
+        a.label("jk_c")
+        E(lsrs_imm, 0, 5, 1)
+        E(movs_imm, 2, 2)
+        E(subs_reg, 2, 2, 0)
+        E(movs_imm, 0, 12)
+        E(muls, 2, 0)
+        E(adds_imm8, 2, ROOT)
+        E(lsls_imm, 0, 5, 31)
+        E(b_cond, "jk_o", "mi")
+        E(subs_imm8, 2, 1)                                                # an even row: a semitone lower
+        a.label("jk_o")
+        E(lsls_imm, 0, 6, 1)
+        E(adds_reg, 2, 2, 0)
+        E(lsls_imm, 1, 5, 3)
+        E(adds_reg, 1, 1, 6)
+        E(mov_reg, 0, 4)
+        E(bl, "c_csplace")
+        E(cmp_imm, 6, 1)
+        E(b_cond, "jk_n", "hi")
+        E(cmp_imm, 5, 13)
+        E(b_cond, "jk_n", "hi")
+        E(lsls_imm, 1, 5, 3)
+        E(adds_reg, 1, 1, 6)                                              # r1 = (j, c)
+        E(mov_reg, 2, 1)
+        E(adds_imm8, 2, 22)                                               # r2 = (j + 2, c + 6)
+        E(movw, 3, O_LINK)
+        E(adds_reg, 3, 3, 4)
+        E(strb_reg, 2, 3, 1)
+        E(strb_reg, 1, 3, 2)
+        a.label("jk_n")
+        E(adds_imm8, 6, 1)
+        E(cmp_imm, 6, 8)
+        E(b_cond, "jk_c", "lo")
+        E(adds_imm8, 5, 1)
+        E(cmp_imm, 5, 16)
+        E(b_cond, "jk_r", "lo")
+        E(add_sp_imm, 16)
+        E(raw, popw([4, 5, 6, 7, 8], lr=True))
+        E(raw, RET)
     a.label("cv_c")
     E(mov_reg, 0, 4)
     E(add_sp_imm, 16)
@@ -387,6 +441,16 @@ def arm_code(base, L, prev):
     a.label("c_cstoggle")
     E(push_list, [4, 5, 6], lr=True)
     E(mov_reg, 4, 0)                                                      # r4 = the track
+    if JANKO:                                                             # (janko) pad 8 = the Jankó keyboard on / off (its keys kept)
+        E(cmp_imm, 1, PAD_JK)
+        E(b_cond, "cd_k", "ne")
+        E(bl, "c_cskeys")
+        E(movs_imm, 1, 1)
+        E(eors_reg, 1, 0)
+        E(mov_reg, 0, 4)
+        E(bl, "c_csput")
+        E(b, "cd_x")
+        a.label("cd_k")
     imm32(0, t_keys)
     E(ldrb_reg, 5, 0, 1)                                                  # r5 = the pad's interval
     E(cmp_imm, 5, 0)
@@ -396,6 +460,9 @@ def arm_code(base, L, prev):
     E(mov_reg, 0, 4)
     E(bl, "c_cskeys")
     E(mov_reg, 6, 0)                                                      # r6 = the scale
+    if JANKO:                                                             # (janko) a key of the editor = Jankó off
+        E(lsrs_imm, 6, 6, 1)
+        E(lsls_imm, 6, 6, 1)
     E(movs_imm, 1, 1)
     E(lsls_reg, 1, 5)
     E(tst_reg, 6, 1)
@@ -557,6 +624,14 @@ def arm_code(base, L, prev):
     E(b_cond, "cl_w", "ne")
     E(movs_imm, 2, COL_PER)
     a.label("cl_w")
+    if JANKO:
+        E(cmp_imm, 3, PAD_JK)
+        E(b_cond, "cl_w2", "ne")
+        E(movs_imm, 2, COL_JK_OFF)
+        E(lsls_imm, 1, 5, 31)
+        E(b_cond, "cl_w2", "pl")
+        E(movs_imm, 2, COL_JK)
+        a.label("cl_w2")
     E(lsls_imm, 0, 3, 1)
     E(strh_reg, 2, 6, 0)
     E(adds_imm8, 3, 1)
@@ -597,8 +672,9 @@ def arm_code(base, L, prev):
 def install(img, report, base_addr):
     """Append the code; the keyboards' chromatic builder call, the Note views' slot 0, the container's slot 0, the LED task calls."""
     import rhbuild
-    global LATCH
+    global LATCH, JANKO
     LATCH = bool(rhbuild.OPT.get("latch"))
+    JANKO = bool(rhbuild.OPT.get("janko"))
     BASE = rhbuild.BASE
     u = lambda a_: struct.unpack_from("<I", img, a_ - BASE)[0]
     lab = lambda sec, n: int(report[sec]["labels"][n], 16)

@@ -402,6 +402,8 @@ def arm_code(base, L, prev):
         E(ldr_imm, 0, 1, 4)
         E(ldrb_imm, 1, 1, 8)
         E(bl, "c_pssave")
+        if rhbuild.OPT.get("projclr"):                                    # (RH114) the tracks' sounds as saved: rpatch takes them again
+            E(bl, "c_psrtk")
         E(raw, MF_POPW([0, 1, 2, 3]))
         E(b_w, tgt)
 
@@ -413,9 +415,18 @@ def arm_code(base, L, prev):
     E(b_cond, "pl_x", "eq")
     E(movs_imm, 1, PEND_ON)
     E(strb_imm, 1, 0, PEND)
+    if rhbuild.OPT.get("projclr"):                                        # (RH114) the tracks' sounds as loaded: rpatch takes them again
+        E(bl, "c_psrtk")
     a.label("pl_x")
     E(raw, MF_POPW([0, 1, 2, 3]))
     E(b_w, prev["load"])
+
+    if rhbuild.OPT.get("projclr"):
+        # ---- c_psrtk(): a stub (rpatch OPT projclr: b.w c_rppend); clobbers r0-r3
+        a.label("c_psrtk")
+        E(b_w, "c_psrtk0")
+        a.label("c_psrtk0")
+        E(raw, h(0x4770))
 
     # ---- c_psapply(r0 = 1 a valid record in the buffer / 0 none): each slot's FM as the record says (or off); clobbers r0-r3
     a.label("c_psapply")

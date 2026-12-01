@@ -321,6 +321,10 @@ def arm_code(base, L, prev):
     E(cmp_imm, 1, 0)
     E(b_cond, "cl_x", "eq")
     E(mov_reg, 4, 1)                                                      # r4 = our RAM
+    import rhbuild
+    if rhbuild.OPT.get("cueclk"):                                         # (RH130) the click on the cue side: core 0's X:FLAG = the mode
+        import cueclk
+        cueclk.arm_part(E, a, L)
     E(movs_imm, 6, 0)                                                     # r6 = the mutes now
     E(movs_imm, 7, 0)
     a.label("cl_m")

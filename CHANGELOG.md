@@ -1,5 +1,47 @@
 # CHANGELOG
 
+## Alpha 0.17 (2026-12-01) — vista de macros global, limitador de voces, caja negra y más de CIRCUIT-HACKS (experimental)
+
+> ⚠️ **Experimental: necesita pulirse.** Lo nuevo se ha comprobado en emulación (el código del aparato ejecutado sobre un volcado de su memoria, y los DSP en un emulador); en el aparato solo se ha comprobado que arranca con tarjeta y que se instala. **Haz una copia de la tarjeta SD.** Si no arranca: **Sample Rec + Samples + Note** al encender e instala Alpha 0.10 o el firmware oficial.
+
+**Español.** **Alpha 0.17** (marca `A0.17`) y **Alpha 0.17S** (marca `A0.17S`: sin la copia de proyectos, el borrado de packs, la copia de samples, el sonido del proyecto en la tarjeta, los patches del pack ni los carriles extra de automatización). Parten de Alpha 0.16. Todo en el [manual](docs/MANUAL.md) ([ilustrado](docs/manual/index.html)).
+
+Novedades:
+- **Vista de macros global** (mantén Mixer y pulsa Patterns): un knob mueve a la vez el mismo knob, el nivel o los envíos de las pistas que elijas en los pads (se guarda con el proyecto). **Página 2** (Octave ▲): una rejilla en la que el knob n mueve el paso bajo, el panorama, el slope o la distorsión de la pista n.
+- **Limitador de voces:** cuando el procesador de sonido se queda sin tiempo (muchas voces FM o VA a 2×), apaga con un fundido corto una voz ya soltada en lugar de romperse el sonido.
+- **Caja negra:** si el aparato se cuelga o falla, se reinicia solo y guarda un registro; Save parpadea en rojo hasta que lo leas con la app (**Caja negra…**).
+- **Restaurar el patrón:** Clear + Duplicate dos veces en una vista de pista = el patrón como está guardado en la tarjeta.
+- **Clear + botón de pista** = el sonido del motor (VA, FM, granular) como se cargó o guardó el proyecto.
+- **De Sample Rec al loop de una pista:** Duplicate + botón de pista en Sample Rec elige la pista; al acabar de grabar, su patrón toca la toma.
+- **Solo en el Mixer:** pad 16 mantenido + pads de pista.
+- **Escuchar patches:** mantener un patch o un starter de la lista lo toca (un patch FM, a los ≈ 120 ms).
+- **Pista de efectos:** Clear + paso vacío = un paso de silencio; Digitiser mantenido: K4 lanzamiento al delay, K5 envolvente de su cantidad. **Pista PGM-seq** (selector, pad 22): sus notas salen como Program Change.
+- **Teclado Jankó** en el editor de escala (pad 8); **una nota de un teclado MIDI entra en el paso mantenido**.
+- Clear + pad de página en el menú = sus knobs por defecto; Duplicate + knob = asignar un carril sin grabar; Shift + pad 25 en FX = bypass del filtro master; en el modo cue el clic del metrónomo va solo a la derecha.
+- Página FM: **pad 8 mantenido = los 56 algoritmos**, **Shift + pad 8 = los 24 instrumentos**.
+- El arpegiador de samples toca a tiempo los golpes entre micropasos y sigue con la pista silenciada; los acordes suenan más fuertes; el pliegue del waveshaper de Stock+ tiene menos aliasing en notas agudas.
+- Arreglos: la cadena de patrones podía saltar a un patrón que no existe; la pregunta de borrar un pack se veía en otras vistas; la vista Velocity / de probabilidad no pinta fuera de sus pads con un valor imposible.
+
+**English.** **Alpha 0.17** (marker `A0.17`) and **Alpha 0.17S** (marker `A0.17S`: without the project copy, the pack delete, the sample copy, the project's sound on the card, the pack's patches or the extra automation lanes). They build on Alpha 0.16. Everything is in the [manual](docs/MANUAL_EN.md) ([illustrated](docs/manual/en.html)).
+
+> ⚠️ **Experimental: needs refinement.** What's new has been checked in emulation (the device's code run on a dump of its memory, and the DSPs in an emulator); on the device only booting with a card and installing have been checked. **Back up your SD card.** If it does not start: **Sample Rec + Samples + Note** at power-on and install Alpha 0.10 or the official firmware.
+
+What's new:
+- **Global macro view** (hold Mixer and press Patterns): one knob moves at once the same knob, the level or the sends of the tracks you pick on the pads (saved with the project). **Page 2** (Octave ▲): a grid where knob n moves track n's low-pass, pan, slope or distortion.
+- **Voice limiter:** when the sound processor runs out of time (many FM voices or VA at 2×), it fades out a released voice instead of the sound breaking up.
+- **Black box:** if the device hangs or faults, it restarts by itself and keeps a record; Save flashes red until you read it with the app (**Black box…**).
+- **Restore the pattern:** Clear + Duplicate twice in a track view = the pattern as it is saved on the card.
+- **Clear + track button** = the engine's sound (VA, FM, granular) as the project was loaded or saved.
+- **From Sample Rec to a track's loop:** Duplicate + track button in Sample Rec picks the track; when the recording ends, its pattern plays the take.
+- **Mixer solo:** pad 16 held + track pads.
+- **Patch preview:** holding a patch or a starter in the list plays it (an FM patch after ≈ 120 ms).
+- **FX track:** Clear + an empty step = a silent step; a held Digitiser: K4 delay throw, K5 an envelope of its amount. **PGM-seq track** (selector, pad 22): its notes go out as Program Change.
+- **Jankó keyboard** in the scale editor (pad 8); **a note from a MIDI keyboard goes into the held step**.
+- Clear + a page pad in the menu = its knobs to default; Duplicate + knob = assign a lane without recording; Shift + pad 25 in FX = master filter bypass; in cue mode the metronome's click plays only on the right.
+- FM page: **pad 8 held = the 56 algorithms**, **Shift + pad 8 = the 24 instruments**.
+- The sample arpeggiator plays on time the hits between micro steps and keeps going on a muted track; chords sound louder; Stock+'s waveshaper fold has less aliasing on high notes.
+- Fixes: the pattern chain could jump to a pattern that does not exist; the pack delete question showed in other views; the Velocity / probability views no longer paint past their pads with an impossible value.
+
 ## Alpha 0.16 (2026-11-20) — arreglos de datos, mapa del FM, sub y ruido, knob hold (experimental)
 
 > ⚠️ **Experimental: necesita pulirse.** Lo nuevo se ha comprobado en emulación (el código del aparato ejecutado sobre un volcado de su memoria, y los DSP en un emulador), aún no en el aparato. **Haz una copia de la tarjeta SD.** Si no arranca: **Sample Rec + Samples + Note** al encender e instala Alpha 0.10 o el firmware oficial.
